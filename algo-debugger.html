@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>算法执行动画 · 算法库</title>
+<style>
+  :root{
+    --bg:#0f1117; --panel:#171a23; --panel2:#1e2230; --line:#2a3045;
+    --text:#e6e9f2; --dim:#8b93ab; --accent:#4d8dff; --green:#35d07f;
+    --yellow:#ffcc4d; --red:#ff6b6b; --purple:#b07cff;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;}
+  header{position:sticky;top:0;z-index:10;background:rgba(15,17,23,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 20px;}
+  header h1{margin:0 0 10px;font-size:16px;font-weight:600;letter-spacing:.5px;}
+  header h1 span{color:var(--dim);font-size:12px;font-weight:400;margin-left:8px;}
+  .searchrow{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap;}
+  #search{flex:1;min-width:220px;max-width:420px;padding:9px 13px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:13.5px;outline:none;}
+  #search:focus{border-color:var(--accent);}
+  .cnt{font-size:12px;color:var(--dim);}
+  .tabs{display:flex;gap:7px;flex-wrap:wrap;max-height:92px;overflow:auto;}
+  .tab{padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--dim);cursor:pointer;font-size:12.5px;transition:.15s;}
+  .tab:hover{border-color:var(--accent);color:var(--text);}
+  .tab.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
+  main{max-width:1180px;margin:0 auto;padding:18px;}
+  .grid2{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr);gap:16px;}
+  @media(max-width:900px){.grid2{grid-template-columns:1fr;}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+  .card-title{padding:10px 14px;font-size:12px;color:var(--dim);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;letter-spacing:.5px;gap:10px;}
+  .badge{background:var(--panel2);color:var(--accent);padding:2px 8px;border-radius:20px;font-size:11px;white-space:nowrap;}
+  #code{padding:12px 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.85;max-height:430px;overflow:auto;}
+  .cl{display:flex;padding:0 14px;white-space:pre;}
+  .cl .no{width:24px;color:#4a5170;text-align:right;margin-right:12px;flex:none;user-select:none;}
+  .cl.cur{background:rgba(77,141,255,.16);border-left:3px solid var(--accent);padding-left:11px;}
+  .cl.cur .no{color:var(--accent);}
+  #viz{padding:20px 14px;min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;overflow:auto;}
+  #msg{font-size:13px;color:var(--yellow);text-align:center;min-height:20px;padding:0 8px;line-height:1.6;}
+  #principle{padding:10px 14px;font-size:12.5px;line-height:1.75;color:#9fb3d9;border-bottom:1px solid var(--line);background:#141822;}
+  #principle b{color:var(--accent);font-weight:600;}
+  #why{
+    font-size:12.5px;line-height:1.7;color:#c9d5ea;background:#1a2030;
+    border-left:3px solid var(--accent);border-radius:6px;padding:8px 10px;
+    max-width:92%;min-height:20px;
+  }
+  #why::before{content:"为什么这么做   ";color:var(--accent);font-weight:600;}
+  .bars{display:flex;align-items:flex-end;gap:9px;height:220px;}
+  .bar{width:40px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}
+  .bar i{display:block;width:100%;border-radius:6px 6px 0 0;background:var(--panel2);border:1px solid var(--line);transition:height .18s,background .18s;}
+  .bar b{font-size:12px;margin-bottom:5px;color:var(--dim);font-weight:500;}
+  .bar small{font-size:10px;color:#5d6684;margin-top:4px;height:12px;}
+  .bar.active i{background:var(--red);border-color:var(--red);}
+  .bar.done i{background:var(--green);border-color:var(--green);opacity:.85;}
+  .maze{display:grid;gap:2px;}
+  .cell{width:20px;height:20px;border-radius:3px;background:#20263a;transition:background .16s;}
+  .cell.wall{background:#3b4363;}
+  .cell.visited{background:rgba(77,141,255,.5);}
+  .cell.cur{background:var(--green);transform:scale(1.12);}
+  .cell.queen{background:var(--green);}
+  .dpt{border-collapse:collapse;font-size:12px;}
+  .dpt td,.dpt th{min-width:30px;height:27px;text-align:center;border:1px solid var(--line);color:var(--dim);font-weight:400;padding:0 4px;}
+  .dpt th{background:var(--panel2);color:var(--text);}
+  .dpt td.filled{background:rgba(53,208,127,.14);color:var(--text);}
+  .dpt td.hot{background:var(--yellow);color:#111;font-weight:700;}
+  .strwrap{text-align:center;}
+  .strlabel{font-size:12px;color:var(--dim);margin:4px 0 2px;}
+  .strline{font-family:ui-monospace,monospace;font-size:19px;letter-spacing:9px;}
+  .ptr{font-family:ui-monospace,monospace;font-size:17px;color:var(--red);letter-spacing:9px;height:22px;}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+  .chip{min-width:54px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);display:flex;flex-direction:column;align-items:center;gap:2px;}
+  .chip b{font-size:11px;color:var(--dim);font-weight:400;}
+  .chip span{font-size:13.5px;}
+  .chip.active{border-color:var(--yellow);background:rgba(255,204,77,.15);}
+  .chip.done{border-color:var(--green);background:rgba(53,208,127,.14);}
+  .chip.bad{opacity:.32;}
+  .controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:14px;}
+  button.act{padding:9px 15px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;font-size:13px;}
+  button.act:hover{border-color:var(--accent);}
+  button.act.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
+  .progress{font-size:12px;color:var(--dim);margin-left:auto;}
+  .speed{font-size:12px;color:var(--dim);display:flex;align-items:center;gap:6px;}
+  input[type=range]{min-width:110px;max-width:180px;accent-color:var(--accent);}
+  .bottom{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:16px;margin-top:14px;}
+  @media(max-width:900px){.bottom{grid-template-columns:1fr;}}
+  #vars{padding:10px 14px;font-family:ui-monospace,monospace;font-size:12.5px;max-height:200px;overflow:auto;}
+  .varrow{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed rgba(42,48,69,.6);}
+  .varrow span:first-child{color:var(--dim);}
+  .varrow span:last-child{color:var(--green);text-align:right;}
+  #log{padding:10px 14px;font-family:ui-monospace,monospace;font-size:12px;line-height:1.9;max-height:200px;overflow:auto;}
+  #log div{color:var(--dim);}
+  #log div:last-child{color:var(--text);}
+  .inputrow{display:flex;gap:8px;padding:12px 14px;flex-wrap:wrap;align-items:center;}
+  .inputrow input{flex:1;min-width:220px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:13px;}
+  .inputrow button{padding:9px 14px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;font-size:13px;}
+  .hint{padding:0 14px 12px;font-size:12px;color:var(--dim);line-height:1.7;}
+  .empty{padding:16px;color:var(--dim);font-size:13px;}
+  .cell.start{background:var(--accent);box-shadow:0 0 0 2px rgba(77,141,255,.4);}
+  .cell.end{background:var(--purple);box-shadow:0 0 0 2px rgba(176,124,255,.4);}
+  .bar,.cell{cursor:pointer;}
+  .controls2{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--dim);}
+  .controls2 button{padding:7px 13px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer;font-size:12.5px;}
+  .controls2 button:hover{border-color:var(--accent);}
+  .controls2 button:disabled{opacity:.4;cursor:not-allowed;}
+  .controls2 label{display:flex;align-items:center;gap:6px;cursor:pointer;}
+  .badnote{color:var(--yellow);font-size:12px;}
+  #quizBox{display:none;margin:10px 14px 0;background:#16233a;border:1px solid #2f4a76;border-radius:9px;padding:10px 12px;font-size:12.5px;line-height:1.8;}
+  #quizBox b{color:var(--accent);}
+  #quizQ{color:#dbe6fb;}
+  #quizInput{padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:#0f1626;color:var(--text);font-size:13px;width:180px;margin-top:6px;}
+  #quizBox button{padding:6px 11px;border-radius:7px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;font-size:12px;margin-left:6px;}
+  #quizFb{color:var(--green);}
+  .overlay{position:fixed;inset:0;background:rgba(8,10,16,.96);z-index:50;display:none;flex-direction:column;padding:16px 20px;overflow:auto;}
+  .overlay.on{display:flex;}
+  .cmpHead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;}
+  .cmpHead select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:13px;}
+  .cmpHead button{padding:8px 13px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;font-size:13px;}
+  .cmpHead .sp{margin-left:auto;font-size:12px;color:var(--dim);}
+  .cmpBody{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;min-height:0;}
+  @media(max-width:900px){.cmpBody{grid-template-columns:1fr;}}
+  .cmpPane{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:0;}
+  .cmpPane h3{margin:0;font-size:13px;color:var(--accent);font-weight:600;}
+  .paneMsg{font-size:12.5px;color:var(--yellow);line-height:1.6;}
+  .paneWhy{font-size:12px;color:#9fb3d9;line-height:1.6;}
+  .paneStage{flex:1;display:flex;align-items:center;justify-content:center;overflow:auto;}
+  .cmpCtrl{display:flex;gap:9px;margin-top:12px;align-items:center;}
+  #cmpDiff{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 15px;font-size:12.5px;line-height:1.85;max-height:36vh;overflow:auto;}
+  #cmpDiff h4{margin:0 0 8px;font-size:13px;color:var(--accent);font-weight:600;}
+  #cmpDiff .lead{color:#dbe6fb;margin-bottom:6px;}
+  #cmpDiff .tip{color:var(--yellow);margin-top:8px;}
+  table.diff{width:100%;border-collapse:collapse;margin-top:8px;}
+  table.diff th,table.diff td{border:1px solid var(--line);padding:5px 9px;font-size:12px;text-align:left;vertical-align:top;}
+  table.diff th{background:var(--panel2);color:var(--dim);width:92px;white-space:nowrap;}
+  table.diff td b{color:var(--text);}
+</style>
+</head>
+<body>
+<header>
+  <h1>算法执行动画 <span>代码在跑，数据在动 —— 一次可视化 debug</span></h1>
+  <a class="backLink" id="backLink" href="网工2602林丹.html">← 返回作品集</a>
+  <div class="searchrow">
+    <input id="search" placeholder="搜索算法：排序 / dp / 图 / 字符串 / 回溯 / 数论…">
+    <span class="cnt" id="cnt"></span>
+  </div>
+  <div class="tabs" id="tabs"></div>
+</header>
+
+<main>
+  <div class="grid2">
+    <section class="card">
+      <div class="card-title"><span id="codeName">源代码</span><span class="badge" id="lineBadge">第 1 行</span></div>
+      <div id="code"></div>
+    </section>
+    <section class="card">
+      <div class="card-title"><span>运行现场</span><span class="badge" id="viewBadge">array</span></div>
+      <div id="principle"></div>
+      <div id="viz"><div id="msg"></div><div id="why"></div><div id="stage"></div></div>
+    </section>
+  </div>
+
+  <div class="controls">
+    <button class="act" id="prev">← 上一步</button>
+    <button class="act primary" id="step">单步执行 →</button>
+    <button class="act" id="play">▶ 自动播放</button>
+    <button class="act" id="reset">重置</button>
+    <span class="speed">速度<input type="range" id="speed" min="80" max="900" step="20" value="420"></span>
+    <input type="range" id="scrub" min="0" max="0" value="0" style="flex:1;min-width:150px;max-width:300px;accent-color:var(--green)" title="拖动跳到任意一步">
+    <span class="progress" id="progress">0 / 0</span>
+  </div>
+
+  <div class="controls2">
+    <button id="cmpBtn">⇄ 对比模式</button>
+    <button id="badBtn">⚠ 试试反例</button>
+    <label><input type="checkbox" id="quizToggle"> 小测模式（先想再看）</label>
+    <span class="badnote" id="badNote"></span>
+  </div>
+
+  <div id="quizBox">
+    <div><b>小测</b>　<span id="quizQ"></span></div>
+    <div>
+      <input id="quizInput" placeholder="写下你的答案">
+      <button id="quizSubmit">提交</button>
+      <button id="quizReveal">看答案</button>
+      <span id="quizFb"></span>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <section class="card">
+      <div class="card-title"><span>变量监视</span></div>
+      <div id="vars"></div>
+    </section>
+    <section class="card">
+      <div class="card-title"><span>执行日志</span></div>
+      <div id="log"></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:14px">
+    <div class="card-title"><span>自定义输入</span></div>
+    <div class="inputrow">
+      <input id="userInput" placeholder="留空使用默认样例">
+      <button id="load">重新生成</button>
+    </div>
+    <div class="hint" id="hint"></div>
+  </section>
+</main>
+
+<style id="skinCss">
+/* ================= 视觉升级 + 可调皮肤 ================= */
+:root{
+  --r:12px; --maxw:1180px; --codefs:13px;
+  --shadow:0 10px 30px -12px rgba(0,0,0,.55);
+  --shadow2:0 2px 8px -2px rgba(0,0,0,.4);
+  --accent-rgb:77,141,255;
+}
+body{font-family:-apple-system,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  background:
+    radial-gradient(900px 420px at 12% -8%, color-mix(in srgb,var(--accent) 16%,transparent), transparent 70%),
+    radial-gradient(700px 380px at 92% 4%, color-mix(in srgb,var(--purple) 14%,transparent), transparent 70%),
+    var(--bg);
+  background-attachment:fixed;}
+
+/* 顶栏 */
+header{padding:13px 20px 11px;border-bottom:1px solid color-mix(in srgb,var(--line) 80%,transparent);
+  background:color-mix(in srgb,var(--bg) 82%,transparent);}
+header h1{display:flex;align-items:center;gap:9px;font-size:17px;letter-spacing:.2px;}
+header h1::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent),0 0 14px var(--accent);
+  animation:dot 2.4s ease-in-out infinite;flex:none;}
+@keyframes dot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.75);opacity:.6}}
+header h1 span{color:var(--dim);font-size:12px;font-weight:400;letter-spacing:0;}
+.searchrow{margin-bottom:9px;}
+#search{border-radius:calc(var(--r) - 2px);transition:.18s;}
+#search:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent);}
+/* 分类胶囊 */
+.tabs{max-height:78px;scrollbar-width:thin;}
+.tab{border-radius:999px;padding:5px 13px;background:color-mix(in srgb,var(--panel2) 70%,transparent);}
+.tab.on{background:linear-gradient(180deg,var(--accent),color-mix(in srgb,var(--accent) 78%,#000));
+  box-shadow:0 4px 14px -6px var(--accent);}
+
+/* 主容器与卡片 */
+main{max-width:var(--maxw);padding:20px 18px 40px;}
+.grid2,.bottom{gap:18px;}
+.card{border-radius:var(--r);box-shadow:var(--shadow2);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 96%,#fff 4%),var(--panel));
+  border-color:color-mix(in srgb,var(--line) 90%,transparent);transition:border-color .2s,transform .2s;}
+.card:hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--line));}
+.card-title{font-size:11.5px;letter-spacing:.9px;text-transform:uppercase;color:var(--dim);
+  background:color-mix(in srgb,var(--panel2) 55%,transparent);}
+.badge{background:color-mix(in srgb,var(--accent) 12%,var(--panel2));
+  border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);font-weight:600;letter-spacing:.3px;}
+
+/* 代码区 */
+#code{font-size:var(--codefs);line-height:1.9;}
+.cl{border-left:3px solid transparent;}
+.cl.cur{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 22%,transparent),color-mix(in srgb,var(--accent) 6%,transparent));
+  border-left-color:var(--accent);box-shadow:inset 0 0 22px -12px var(--accent);}
+.cl .no{color:color-mix(in srgb,var(--dim) 62%,transparent);}
+
+/* 运行现场 */
+#principle{background:color-mix(in srgb,var(--accent) 7%,var(--panel));
+  color:var(--text);border-bottom:1px solid var(--line);font-size:12.5px;}
+#principle b{color:var(--accent);}
+#viz{min-height:340px;}
+#why{background:color-mix(in srgb,var(--accent) 10%,var(--panel2));
+  color:var(--text);border-radius:calc(var(--r) - 4px);
+  box-shadow:0 6px 20px -14px var(--accent);}
+#msg{font-weight:500;}
+
+/* 柱状条美化 */
+.bar i{border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 70%,#fff 8%),var(--panel2));}
+.bar.active i{background:linear-gradient(180deg,#ff8a8a,var(--red));box-shadow:0 0 16px -4px var(--red);}
+.bar.done i{background:linear-gradient(180deg,#7ee7b0,var(--green));box-shadow:0 0 14px -6px var(--green);}
+.cell{background:var(--panel2);}
+.cell.wall{background:color-mix(in srgb,var(--line) 80%,var(--panel2));}
+.cell.visited{background:color-mix(in srgb,var(--accent) 62%,transparent);}
+.cell.start{background:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent);}
+.chip{border-radius:10px;background:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 90%,#fff 6%),var(--panel2));}
+
+/* 按钮 */
+button.act{border-radius:calc(var(--r) - 3px);transition:.16s;font-weight:500;}
+button.act:hover{transform:translateY(-1px);box-shadow:0 6px 16px -10px var(--accent);}
+button.act:active{transform:translateY(0);}
+button.act.primary{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 88%,#fff 12%),var(--accent));
+  border-color:var(--accent);box-shadow:0 8px 22px -12px var(--accent);}
+.controls2 button{border-radius:999px;background:color-mix(in srgb,var(--panel2) 70%,transparent);}
+.controls2 button:hover{background:color-mix(in srgb,var(--accent) 14%,var(--panel2));}
+
+/* 输入与日志 */
+#vars,#log{font-size:12.5px;}
+.varrow span:last-child{color:var(--green);}
+.inputrow input,.cmpHead select,#quizInput{border-radius:calc(var(--r) - 4px);}
+.inputrow input:focus,.cmpHead select:focus,#quizInput:focus{outline:none;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent);}
+#quizBox{background:color-mix(in srgb,var(--accent) 10%,var(--panel));border-color:color-mix(in srgb,var(--accent) 38%,transparent);border-radius:var(--r);}
+
+/* 对比模式 */
+.overlay{background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);}
+.cmpPane{border-radius:var(--r);box-shadow:var(--shadow2);}
+#cmpDiff{border-radius:var(--r);box-shadow:var(--shadow2);}
+table.diff th,table.diff td{border-color:color-mix(in srgb,var(--line) 85%,transparent);}
+table.diff tr:hover td{background:color-mix(in srgb,var(--accent) 6%,transparent);}
+
+/* 滚动条 */
+::-webkit-scrollbar{width:9px;height:9px;}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--line) 85%,transparent);border-radius:9px;}
+::-webkit-scrollbar-thumb:hover{background:var(--accent);}
+::-webkit-scrollbar-track{background:transparent;}
+
+/* 关闭动效 */
+body.noanim *{transition:none!important;animation:none!important;}
+body.noanim header h1::before{animation:none;}
+body.noanim .cl.cur{transition:none!important;}
+
+/* ================= 设置面板 ================= */
+#gear{position:absolute;right:18px;top:14px;display:flex;align-items:center;gap:6px;
+  padding:7px 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--line) 90%,transparent);
+  background:color-mix(in srgb,var(--panel2) 80%,transparent);color:var(--text);cursor:pointer;
+  font-size:12.5px;transition:.18s;z-index:20;}
+#gear:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px);}
+#skin{padding:20px 16px;display:none;}
+#skin.on{display:block;}
+#skin h3{margin:0 0 2px;font-size:14px;color:var(--text);display:flex;align-items:center;gap:7px;}
+#skin .sub{font-size:12px;color:var(--dim);margin-bottom:14px;line-height:1.6;}
+.skinRtn{margin-left:auto;font-size:11.5px;color:var(--dim);cursor:pointer;border:0;background:none;}
+.skinRtn:hover{color:var(--accent);}
+.skinSec{margin-bottom:16px;}
+.skinSec>label{display:block;font-size:11.5px;color:var(--dim);letter-spacing:.6px;margin-bottom:7px;text-transform:uppercase;}
+.skinSec>label b{color:var(--accent);font-weight:600;letter-spacing:0;text-transform:none;float:right;}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.th{padding:8px 6px;border-radius:10px;border:1px solid color-mix(in srgb,var(--line) 90%,transparent);
+  background:var(--panel2);cursor:pointer;font-size:11.5px;color:var(--dim);text-align:center;transition:.16s;}
+.th:hover{border-color:var(--accent);color:var(--text);}
+.th.on{border-color:var(--accent);color:var(--text);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 22%,transparent);}
+.th i{display:block;width:100%;height:16px;border-radius:6px;margin-bottom:5px;}
+.skinRow{display:flex;align-items:center;gap:9px;margin-bottom:6px;}
+.skinRow input[type=range]{flex:1;min-width:0;}
+.skinRow span{font-size:11.5px;color:var(--dim);min-width:44px;text-align:right;}
+.swatch{width:34px;height:26px;padding:0;border:1px solid var(--line);border-radius:7px;background:none;cursor:pointer;}
+.swatch::-webkit-color-swatch-wrapper{padding:2px;}
+.swatch::-webkit-color-swatch{border:0;border-radius:5px;}
+.skinToggles{display:flex;gap:14px;font-size:12px;color:var(--dim);flex-wrap:wrap;}
+.skinToggles label{display:flex;align-items:center;gap:6px;cursor:pointer;}
+.skinFoot{font-size:11.5px;color:var(--dim);line-height:1.7;border-top:1px solid var(--line);padding-top:10px;}
+.backLink{position:absolute;right:112px;top:15px;font-size:12.5px;color:var(--dim);text-decoration:none;
+  padding:7px 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--line) 90%,transparent);
+  background:color-mix(in srgb,var(--panel2) 70%,transparent);transition:.18s;z-index:20;}
+.backLink:hover{color:var(--accent);border-color:var(--accent);}
+@media(max-width:640px){.backLink{display:none;}}
+@media(max-width:640px){#gear{position:static;margin-top:8px;}
+  #skin{max-width:100%!important;right:0!important;left:0!important;top:0!important;height:100%;border-radius:0!important;}}
+</style>
+
+<div id="skin">
+  <h3>外观自定义 <button class="skinRtn" id="skinReset">恢复默认</button></h3>
+  <div class="sub">所有设置保存到本地，下次打开还是你的样子。</div>
+  <div class="skinSec">
+    <label>主题</label>
+    <div class="themes" id="thWrap"></div>
+  </div>
+  <div class="skinSec">
+    <label>主色 <b id="acLab">#4d8dff</b></label>
+    <div class="skinRow"><input type="color" class="swatch" id="acPick" value="#4d8dff">
+      <button class="th" id="acAuto" style="padding:6px 10px;flex:none">跟随主题</button></div>
+  </div>
+  <div class="skinSec">
+    <label>界面缩放 <b id="zoomLab">100%</b></label>
+    <div class="skinRow"><input type="range" id="zoomR" min="80" max="140" step="5" value="100"></div>
+  </div>
+  <div class="skinSec">
+    <label>页面宽度 <b id="wLab">1180px</b></label>
+    <div class="skinRow"><input type="range" id="wR" min="900" max="1600" step="20" value="1180"></div>
+  </div>
+  <div class="skinSec">
+    <label>圆角 <b id="rLab">12px</b></label>
+    <div class="skinRow"><input type="range" id="rR" min="0" max="24" step="1" value="12"></div>
+  </div>
+  <div class="skinSec">
+    <label>代码字号 <b id="fsLab">13px</b></label>
+    <div class="skinRow"><input type="range" id="fsR" min="11" max="18" step="1" value="13"></div>
+  </div>
+  <div class="skinSec">
+    <label>其他</label>
+    <div class="skinToggles">
+      <label><input type="checkbox" id="animChk" checked> 交互动效</label>
+      <label><input type="checkbox" id="fitChk"> 隐藏分类栏</label>
+    </div>
+  </div>
+  <div class="skinFoot">提示：浅色主题下切到「纸墨」最护眼；调大圆角 0 就是极简直角风。</div>
+</div>
+
+<script id="skinJs">
+(function(){
+  var PRESETS={
+    night:{n:'夜色蓝',v:{'--bg':'#0b0e16','--panel':'#141a26','--panel2':'#1c2434','--line':'#26314a',
+      '--text':'#e8eefc','--dim':'#8592b0','--accent':'#5b93ff','--accent-rgb':'91,147,255',
+      '--green':'#36d399','--yellow':'#ffcc66','--red':'#ff6b81','--purple':'#b98cff'}},
+    ink:{n:'石墨黑',v:{'--bg':'#0a0a0c','--panel':'#141416','--panel2':'#1c1c20','--line':'#2c2c33',
+      '--text':'#f2f2f5','--dim':'#8e8e99','--accent':'#e8e8ee','--accent-rgb':'232,232,238',
+      '--green':'#4ade80','--yellow':'#facc15','--red':'#f87171','--purple':'#a78bfa'}},
+    ocean:{n:'深海青',v:{'--bg':'#061318','--panel':'#0d2027','--panel2':'#132c35','--line':'#1e3f4b',
+      '--text':'#e3f6fb','--dim':'#7fa3b1','--accent':'#2dd4bf','--accent-rgb':'45,212,191',
+      '--green':'#34d399','--yellow':'#fbbf24','--red':'#fb7185','--purple':'#818cf8'}},
+    forest:{n:'森林绿',v:{'--bg':'#0a1310','--panel':'#122019','--panel2':'#172b22','--line':'#244034',
+      '--text':'#e8f5ee','--dim':'#88a798','--accent':'#5ed68a','--accent-rgb':'94,214,138',
+      '--green':'#5ed68a','--yellow':'#e8c25c','--red':'#ef7a6b','--purple':'#a78bfa'}},
+    rose:{n:'玫瑰紫',v:{'--bg':'#120b16','--panel':'#1d1424','--panel2':'#271a30','--line':'#3d2a4a',
+      '--text':'#f6ecfb','--dim':'#a68bb5','--accent':'#d97bff','--accent-rgb':'217,123,255',
+      '--green':'#4ade9b','--yellow':'#ffd166','--red':'#ff6b8a','--purple':'#a78bfa'}},
+    paper:{n:'纸墨浅色',v:{'--bg':'#f2efe7','--panel':'#fbf9f3','--panel2':'#efeade','--line':'#d9d2c2',
+      '--text':'#2a2620','--dim':'#7a7364','--accent':'#2f6bff','--accent-rgb':'47,107,255',
+      '--green':'#1f9d63','--yellow':'#b7791f','--red':'#d64545','--purple':'#8256d0'}},
+    mint:{n:'清爽白',v:{'--bg':'#eef2f8','--panel':'#ffffff','--panel2':'#f1f5fb','--line':'#d7dfec',
+      '--text':'#1b2433','--dim':'#6b7891','--accent':'#2563eb','--accent-rgb':'37,99,235',
+      '--green':'#0f9d58','--yellow':'#b45309','--red':'#dc2626','--purple':'#7c3aed'}},
+    contrast:{n:'高对比',v:{'--bg':'#000000','--panel':'#0d0d0d','--panel2':'#181818','--line':'#4b4b4b',
+      '--text':'#ffffff','--dim':'#c9c9c9','--accent':'#00e0ff','--accent-rgb':'0,224,255',
+      '--green':'#00ff88','--yellow':'#ffe000','--red':'#ff3b3b','--purple':'#c77dff'}}
+  };
+  var S={preset:'night',accent:null,zoom:100,w:1180,r:12,fs:13,anim:true,fit:false};
+  var KEY='algoSkin_v1';
+  try{var old=JSON.parse(localStorage.getItem(KEY)||'null');if(old)S=Object.assign(S,old);}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+  function hex2rgb(h){h=h.replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)].join(',');}
+  var root=document.documentElement;
+  function apply(){
+    var p=PRESETS[S.preset]||PRESETS.night;
+    for(var k in p.v)root.style.setProperty(k,p.v[k]);
+    if(S.accent){root.style.setProperty('--accent',S.accent);root.style.setProperty('--accent-rgb',hex2rgb(S.accent));}
+    root.style.setProperty('--r',S.r+'px');
+    root.style.setProperty('--maxw',S.w+'px');
+    root.style.setProperty('--codefs',S.fs+'px');
+    document.body.style.zoom=(S.zoom/100);
+    document.body.classList.toggle('noanim',!S.anim);
+    var tabs=document.querySelector('.tabs');if(tabs)tabs.style.display=S.fit?'none':'flex';
+    syncUI();
+  }
+  function syncUI(){
+    var wrap=document.getElementById('thWrap');
+    Array.prototype.forEach.call(wrap.children,function(b){b.classList.toggle('on',b.dataset.k===S.preset);});
+    document.getElementById('acLab').textContent=S.accent||'跟随主题';
+    document.getElementById('zoomLab').textContent=S.zoom+'%';
+    document.getElementById('wLab').textContent=S.w+'px';
+    document.getElementById('rLab').textContent=S.r+'px';
+    document.getElementById('fsLab').textContent=S.fs+'px';
+    document.getElementById('zoomR').value=S.zoom;
+    document.getElementById('wR').value=S.w;
+    document.getElementById('rR').value=S.r;
+    document.getElementById('fsR').value=S.fs;
+    document.getElementById('animChk').checked=S.anim;
+    document.getElementById('fitChk').checked=S.fit;
+    var p=PRESETS[S.preset];
+    document.getElementById('acPick').value=(S.accent||(p?p.v['--accent']:'#4d8dff'));
+  }
+  /* 主题按钮 */
+  var tw=document.getElementById('thWrap');
+  Object.keys(PRESETS).forEach(function(k){
+    var p=PRESETS[k],b=document.createElement('button');
+    b.className='th';b.dataset.k=k;
+    b.innerHTML='<i style="background:linear-gradient(135deg,'+p.v['--panel']+' 45%,'+p.v['--accent']+' 100%);border:1px solid '+p.v['--line']+'"></i>'+p.n;
+    b.onclick=function(){S.preset=k;S.accent=null;apply();save();};
+    tw.appendChild(b);
+  });
+  /* 面板开关 */
+  var sk=document.getElementById('skin');
+  var gear=document.createElement('button');
+  gear.id='gear';gear.textContent='⚙ 外观';
+  document.querySelector('header').appendChild(gear);
+  Object.assign(sk.style,{position:'fixed',right:'18px',top:'60px',width:'322px',zIndex:'60',
+    background:'var(--panel)',border:'1px solid var(--line)',borderRadius:'var(--r)',
+    boxShadow:'0 24px 60px -20px rgba(0,0,0,.6)',maxHeight:'calc(100vh - 80px)',overflow:'auto'});
+  gear.onclick=function(){sk.classList.toggle('on');gear.textContent=sk.classList.contains('on')?'⚙ 收起':'⚙ 外观';};
+  document.addEventListener('click',function(e){
+    if(!sk.classList.contains('on'))return;
+    if(sk.contains(e.target)||gear.contains(e.target))return;
+    sk.classList.remove('on');gear.textContent='⚙ 外观';
+  });
+  /* 控件绑定 */
+  document.getElementById('acPick').oninput=function(e){S.accent=e.target.value;apply();save();};
+  document.getElementById('acAuto').onclick=function(){S.accent=null;apply();save();};
+  document.getElementById('zoomR').oninput=function(e){S.zoom=+e.target.value;apply();save();};
+  document.getElementById('wR').oninput=function(e){S.w=+e.target.value;apply();save();};
+  document.getElementById('rR').oninput=function(e){S.r=+e.target.value;apply();save();};
+  document.getElementById('fsR').oninput=function(e){S.fs=+e.target.value;apply();save();};
+  document.getElementById('animChk').onchange=function(e){S.anim=e.target.checked;apply();save();};
+  document.getElementById('fitChk').onchange=function(e){S.fit=e.target.checked;apply();save();};
+  document.getElementById('skinReset').onclick=function(){
+    S={preset:'night',accent:null,zoom:100,w:1180,r:12,fs:13,anim:true,fit:false};apply();save();
+  };
+  apply();
+})();
+</script>
+
+
+<div class="overlay" id="cmpOverlay">
+  <div class="cmpHead">
+    <span style="font-size:13px;color:var(--dim)">左</span><select id="cmpA"></select>
+    <span style="font-size:13px;color:var(--dim)">右</span><select id="cmpB"></select>
+    <button id="cmpSwap">⇄ 交换</button>
+    <span class="sp" id="cmpProg">0 / 0</span>
+    <button id="cmpClose">关闭对比</button>
+  </div>
+  <div class="cmpBody">
+    <div class="cmpPane">
+      <h3 id="cmpNameA">A</h3>
+      <div class="paneMsg" id="cmpMsgA"></div>
+      <div class="paneWhy" id="cmpWhyA"></div>
+      <div class="paneStage" id="cmpStageA"></div>
+    </div>
+    <div class="cmpPane">
+      <h3 id="cmpNameB">B</h3>
+      <div class="paneMsg" id="cmpMsgB"></div>
+      <div class="paneWhy" id="cmpWhyB"></div>
+      <div class="paneStage" id="cmpStageB"></div>
+    </div>
+  </div>
+  <div id="cmpDiff"></div>
+  <div class="cmpCtrl">
+    <button class="act" id="cmpPrev">← 上一步</button>
+    <button class="act primary" id="cmpStep">单步 →</button>
+    <button class="act" id="cmpPlay">▶ 播放</button>
+    <button class="act" id="cmpReset">重置</button>
+  </div>
+</div>
+
+<script>
+const elCode=document.getElementById('code'), elStage=document.getElementById('stage'),
+      elMsg=document.getElementById('msg'), elVars=document.getElementById('vars'),
+      elLog=document.getElementById('log'), elProg=document.getElementById('progress');
+const $ = id => document.getElementById(id);
+let algo=null, cur=-1, timer=null, activeKey='bubble';
+
+function makeMaze(N){
+  let seed=20261207;
+  const rnd=()=>(seed=(seed*1103515245+12345)&0x7fffffff)/0x7fffffff;
+  const g=Array.from({length:N},()=>Array(N).fill(1));
+  const st=[[1,1]]; g[1][1]=0;
+  while(st.length){
+    const [r,c]=st[st.length-1];
+    const dirs=[[0,2],[2,0],[0,-2],[-2,0]].filter(([dr,dc])=>{
+      const nr=r+dr,nc=c+dc;
+      return nr>0&&nc>0&&nr<N-1&&nc<N-1&&g[nr][nc]===1;
+    });
+    if(!dirs.length){st.pop();continue;}
+    const [dr,dc]=dirs[Math.floor(rnd()*dirs.length)];
+    g[r+dr/2][c+dc/2]=0; g[r+dr][c+dc]=0; st.push([r+dr,c+dc]);
+  }
+  g[1][0]=0; g[N-2][N-1]=0;
+  return g;
+}
+function countVis(v){let n=0;v.forEach(r=>r.forEach(x=>{if(x)n++;}));return n;}
+function chips(items){return items.map(it=>({label:it[0],value:it[1],state:it[2]||''}));}
+
+/* ---------- 排序 ---------- */
+function buildBubble(nums){
+  const a=nums.slice(), n=a.length, code=[
+    'for (int i = 0; i < n - 1; i++) {',
+    '    for (int j = 0; j < n - 1 - i; j++) {',
+    '        if (a[j] > a[j + 1]) {',
+    '            swap(a[j], a[j + 1]);',
+    '        }',
+    '    }',
+    '}'];
+  const F=[]; let cmp=0,swp=0;
+  F.push({line:0,msg:'待排序：['+a.join(', ')+']',view:'bars',data:{arr:a.slice(),act:[],doneFrom:n},vars:{i:0,j:0,比较:0,交换:0}});
+  for(let i=0;i<n-1;i++){
+    F.push({line:1,msg:`第 ${i+1} 轮，后面 ${i} 个已就位`,view:'bars',data:{arr:a.slice(),act:[],doneFrom:n-i},vars:{i,j:0,比较:cmp,交换:swp}});
+    for(let j=0;j<n-1-i;j++){
+      cmp++;
+      F.push({line:2,msg:`比较 a[${j}]=${a[j]} 与 a[${j+1}]=${a[j+1]}`,view:'bars',data:{arr:a.slice(),act:[j,j+1],doneFrom:n-i},vars:{i,j,比较:cmp,交换:swp}});
+      if(a[j]>a[j+1]){
+        [a[j],a[j+1]]=[a[j+1],a[j]]; swp++;
+        F.push({line:3,msg:`交换 → [${a.join(', ')}]`,view:'bars',data:{arr:a.slice(),act:[j,j+1],doneFrom:n-i},vars:{i,j,比较:cmp,交换:swp}});
+      }
+    }
+  }
+  F.push({line:6,msg:`完成：[${a.join(', ')}]，比较 ${cmp} 次，交换 ${swp} 次`,view:'bars',data:{arr:a.slice(),act:[],doneFrom:0},vars:{比较:cmp,交换:swp}});
+  return {code,frames:F,hint:'数字逗号分隔，如 5,2,9,1,7,3'};
+}
+
+function buildSelection(nums){
+  const a=nums.slice(), n=a.length, code=[
+    'for (int i = 0; i < n - 1; i++) {',
+    '    int minIdx = i;',
+    '    for (int j = i + 1; j < n; j++) {',
+    '        if (a[j] < a[minIdx]) minIdx = j;',
+    '    }',
+    '    swap(a[i], a[minIdx]);',
+    '}'];
+  const F=[];
+  F.push({line:0,msg:'选择排序：每轮挑出剩余部分最小的放到前面',view:'bars',data:{arr:a.slice(),act:[],doneFrom:0},vars:{i:0}});
+  for(let i=0;i<n-1;i++){
+    let m=i;
+    F.push({line:1,msg:`第 ${i+1} 轮，先假设 minIdx = ${i}`,view:'bars',data:{arr:a.slice(),act:[i],doneFrom:i},vars:{i,minIdx:m}});
+    for(let j=i+1;j<n;j++){
+      F.push({line:3,msg:`比较 a[${j}]=${a[j]} 与当前最小 a[${m}]=${a[m]}`,view:'bars',data:{arr:a.slice(),act:[j,m],doneFrom:i},vars:{i,j,minIdx:m}});
+      if(a[j]<a[m]){
+        m=j;
+        F.push({line:3,msg:`发现更小的 ${a[j]}，minIdx 更新为 ${j}`,view:'bars',data:{arr:a.slice(),act:[j],doneFrom:i},vars:{i,j,minIdx:m}});
+      }
+    }
+    if(m!==i){
+      [a[i],a[m]]=[a[m],a[i]];
+      F.push({line:5,msg:`最小值 ${a[i]} 换到位置 ${i} → [${a.join(', ')}]`,view:'bars',data:{arr:a.slice(),act:[i],doneFrom:i},vars:{i,minIdx:m}});
+    }
+  }
+  F.push({line:6,msg:`完成：[${a.join(', ')}]`,view:'bars',data:{arr:a.slice(),act:[],doneFrom:0},vars:{结果:a.join(',')}});
+  return {code,frames:F,hint:'数字逗号分隔'};
+}
+
+function buildInsertion(nums){
+  const a=nums.slice(), n=a.length, code=[
+    'for (int i = 1; i < n; i++) {',
+    '    int key = a[i], j = i - 1;',
+    '    while (j >= 0 && a[j] > key) {',
+    '        a[j + 1] = a[j]; j--;',
+    '    }',
+    '    a[j + 1] = key;',
+    '}'];
+  const F=[];
+  F.push({line:0,msg:'插入排序：新元素插到左边已排好的合适位置',view:'bars',data:{arr:a.slice(),act:[],doneFrom:1},vars:{i:1}});
+  for(let i=1;i<n;i++){
+    const key=a[i]; let j=i-1;
+    F.push({line:1,msg:`取出 key = a[${i}] = ${key}，往左找位置`,view:'bars',data:{arr:a.slice(),act:[i],doneFrom:i},vars:{i,key,j}});
+    while(j>=0&&a[j]>key){
+      a[j+1]=a[j];
+      F.push({line:3,msg:`a[${j}]=${a[j]} > ${key}，往后挪一格`,view:'bars',data:{arr:a.slice(),act:[j,j+1],doneFrom:i},vars:{i,key,j}});
+      j--;
+    }
+    a[j+1]=key;
+    F.push({line:5,msg:`key=${key} 落到位置 ${j+1} → [${a.join(', ')}]`,view:'bars',data:{arr:a.slice(),act:[j+1],doneFrom:i},vars:{i,key,j}});
+  }
+  F.push({line:6,msg:`完成：[${a.join(', ')}]`,view:'bars',data:{arr:a.slice(),act:[],doneFrom:0},vars:{结果:a.join(',')}});
+  return {code,frames:F,hint:'数字逗号分隔'};
+}
+
+function buildQuick(nums){
+  const a=nums.slice(), code=[
+    'void quickSort(int l, int r) {',
+    '    if (l >= r) return;',
+    '    int pivot = a[r], i = l;',
+    '    for (int j = l; j < r; j++) {',
+    '        if (a[j] < pivot) swap(a[i++], a[j]);',
+    '    }',
+    '    swap(a[i], a[r]);',
+    '    quickSort(l, i - 1); quickSort(i + 1, r);',
+    '}'];
+  const F=[];
+  const snap=(l,r,i,j,pivot,hit)=>({arr:a.slice(),act:[i,j],doneFrom:0,l,r,pivot,hit});
+  F.push({line:0,msg:'快排：拿最右当基准，比它小的全推到左边',view:'bars',data:snap(0,a.length-1,0,0,a[a.length-1]),vars:{l:0,r:a.length-1}});
+  function qs(l,r){
+    if(l>=r){
+      if(l===r)F.push({line:1,msg:`区间只有 1 个元素，位置 ${l} 已归位`,view:'bars',data:snap(l,r,l,l,a[l]),vars:{l,r}});
+      return;
+    }
+    const pivot=a[r]; let i=l;
+    F.push({line:2,msg:`区间 [${l},${r}]，基准 pivot = ${pivot}`,view:'bars',data:snap(l,r,i,l,pivot),vars:{l,r,pivot}});
+    for(let j=l;j<r;j++){
+      F.push({line:4,msg:`a[${j}]=${a[j]} ${a[j]<pivot?'<':'≥'} ${pivot}`,view:'bars',data:snap(l,r,i,j,pivot),vars:{i,j,pivot}});
+      if(a[j]<pivot){
+        [a[i],a[j]]=[a[j],a[i]]; i++;
+        F.push({line:4,msg:`换进左区，i 移到 ${i}`,view:'bars',data:snap(l,r,i,j,pivot),vars:{i,j,pivot}});
+      }
+    }
+    [a[i],a[r]]=[a[r],a[i]];
+    F.push({line:6,msg:`基准 ${pivot} 归位到 ${i}：[${a.join(', ')}]`,view:'bars',data:snap(l,r,i,i,pivot),vars:{归位:i}});
+    qs(l,i-1); qs(i+1,r);
+  }
+  qs(0,a.length-1);
+  F.push({line:0,msg:`完成：[${a.join(', ')}]`,view:'bars',data:{arr:a.slice(),act:[],doneFrom:0},vars:{结果:a.join(',')}});
+  return {code,frames:F,hint:'数字逗号分隔'};
+}
+
+function buildMerge(nums){
+  const a=nums.slice(), code=[
+    'void mergeSort(int l, int r) {',
+    '    if (l >= r) return;',
+    '    int mid = (l + r) / 2;',
+    '    mergeSort(l, mid); mergeSort(mid + 1, r);',
+    '    // 双指针合并两段有序区',
+    '    while (i <= mid && j <= r) tmp[k++] = a[i] <= a[j] ? a[i++] : a[j++];',
+    '    while (i <= mid) tmp[k++] = a[i++];',
+    '    while (j <= r)  tmp[k++] = a[j++];',
+    '    // 把 tmp 写回 a[l..r]',
+    '}'];
+  const F=[];
+  F.push({line:0,msg:'归并排序：先分两半排好，再合并',view:'bars',data:{arr:a.slice(),act:[],doneFrom:0},vars:{n:a.length}});
+  function ms(l,r){
+    if(l>=r)return;
+    const mid=Math.floor((l+r)/2);
+    F.push({line:2,msg:`区间 [${l},${r}] 分成 [${l},${mid}] 和 [${mid+1},${r}]`,view:'bars',data:{arr:a.slice(),act:[mid,mid+1],doneFrom:0},vars:{l,r,mid}});
+    ms(l,mid); ms(mid+1,r);
+    let i=l,j=mid+1; const tmp=[];
+    while(i<=mid&&j<=r){
+      F.push({line:5,msg:`比较左 a[${i}]=${a[i]} 与右 a[${j}]=${a[j]}`,view:'bars',data:{arr:a.slice(),act:[i,j],doneFrom:0},vars:{i,j,合并段:`[${l},${r}]`}});
+      if(a[i]<=a[j])tmp.push(a[i++]); else tmp.push(a[j++]);
+    }
+    while(i<=mid)tmp.push(a[i++]);
+    while(j<=r)tmp.push(a[j++]);
+    for(let k=0;k<tmp.length;k++)a[l+k]=tmp[k];
+    F.push({line:8,msg:`合并写回：[${a.join(', ')}]`,view:'bars',data:{arr:a.slice(),act:[],doneFrom:0},vars:{合并段:`[${l},${r}]`}});
+  }
+  ms(0,a.length-1);
+  F.push({line:0,msg:`完成：[${a.join(', ')}]`,view:'bars',data:{arr:a.slice(),act:[],doneFrom:0},vars:{结果:a.join(',')}});
+  return {code,frames:F,hint:'数字逗号分隔'};
+}
+
+/* ---------- 二分 ---------- */
+function buildBinary(nums,targetOpt){
+  const a=nums.slice().sort((x,y)=>x-y);
+  const target=(targetOpt===undefined||targetOpt===null||isNaN(targetOpt))?a[Math.floor((a.length-1)*0.7)]:targetOpt;
+  const code=['int l = 0, r = n - 1;','while (l <= r) {','    int mid = (l + r) / 2;',
+    '    if (a[mid] == target) break;','    else if (a[mid] < target) l = mid + 1;','    else r = mid - 1;','}'];
+  const F=[]; let l=0,r=a.length-1,step=0;
+  F.push({line:0,msg:`数组：[${a.join(', ')}]，target = ${target}`,view:'bars',data:{arr:a.slice(),act:[],doneFrom:a.length},vars:{l,r,target}});
+  while(l<=r){
+    const mid=Math.floor((l+r)/2); step++;
+    F.push({line:2,msg:`l=${l}, r=${r} → mid=${mid}，a[mid]=${a[mid]}`,view:'bars',data:{arr:a.slice(),act:[mid],doneFrom:a.length},vars:{l,r,mid,target}});
+    if(a[mid]===target){
+      F.push({line:3,msg:`命中！a[${mid}]=${target}，只比较了 ${step} 次`,view:'bars',data:{arr:a.slice(),act:[mid],hit:mid,doneFrom:a.length},vars:{mid,次数:step}});
+      return {code,frames:F,hint:'数字逗号分隔，自动排序后查找中间值'};
+    }
+    if(a[mid]<target){l=mid+1;F.push({line:4,msg:`a[mid] < target，丢弃左半，l = ${l}`,view:'bars',data:{arr:a.slice(),act:[mid],doneFrom:a.length},vars:{l,r}});}
+    else {r=mid-1;F.push({line:5,msg:`a[mid] > target，丢弃右半，r = ${r}`,view:'bars',data:{arr:a.slice(),act:[mid],doneFrom:a.length},vars:{l,r}});}
+  }
+  F.push({line:6,msg:'l > r，没找到',view:'bars',data:{arr:a.slice(),act:[],doneFrom:a.length},vars:{结果:'不存在'}});
+  return {code,frames:F,hint:'数字逗号分隔，自动排序后查找中间值'};
+}
+
+/* ---------- 迷宫 ---------- */
+function buildBFS(opts){
+  opts=opts||{};
+  const N=13,g=makeMaze(N);
+  const start=opts.start||[1,1],end=opts.end||[N-2,N-2];
+  const code=['queue.push(start); visited[start] = 1;','while (!queue.empty()) {','    P = queue.front(); queue.pop();',
+    '    if (P == end) break;','    for (每个相邻格子 Q) {','        if (Q 可走 && !visited[Q]) {',
+    '            visited[Q] = 1; queue.push(Q);','        }','    }','}'];
+  const vis=Array.from({length:N},()=>Array(N).fill(false)), q=[start];
+  vis[start[0]][start[1]]=true; const F=[];
+  const snap=()=>({g,vis:vis.map(r=>r.slice()),cur:null,start,end});
+  F.push({line:0,msg:'起点入队。BFS 一层层扩散，先到的一定最短',view:'grid',data:snap(),vars:{队列:q.length,已访问:1}});
+  let steps=0,found=false;
+  while(q.length){
+    const [r,c]=q.shift(); steps++;
+    if(r===end[0]&&c===end[1]){
+      const s=snap();s.cur=[r,c];
+      F.push({line:3,msg:`出队 (${r},${c}) —— 终点到了，共出队 ${steps} 个格子`,view:'grid',data:s,vars:{已访问:countVis(vis)}});
+      found=true;break;
+    }
+    const s=snap();s.cur=[r,c];
+    F.push({line:2,msg:`出队 (${r},${c})，检查四个邻居`,view:'grid',data:s,vars:{队首:`(${r},${c})`,队列:q.length,已访问:countVis(vis)}});
+    for(const [dr,dc] of [[0,1],[1,0],[0,-1],[-1,0]]){
+      const nr=r+dr,nc=c+dc;
+      if(nr<0||nc<0||nr>=N||nc>=N||g[nr][nc]===1||vis[nr][nc])continue;
+      vis[nr][nc]=true;q.push([nr,nc]);
+      const s2=snap();s2.cur=[r,c];
+      F.push({line:6,msg:`(${nr},${nc}) 可走且没访问过 → 标记并入队`,view:'grid',data:s2,vars:{队列:q.length,已访问:countVis(vis)}});
+    }
+  }
+  if(!found)F.push({line:9,msg:'队列空，终点不可达',view:'grid',data:snap(),vars:{已访问:countVis(vis)}});
+  return {code,frames:F,hint:'迷宫自动生成，无需输入'};
+}
+
+function buildDFS(opts){
+  opts=opts||{};
+  const N=13,g=makeMaze(N);
+  const start=opts.start||[1,1],end=opts.end||[N-2,N-2];
+  const code=['dfs(P) {','    visited[P] = 1;','    if (P == end) return;','    for (每个相邻格子 Q) {','        if (Q 可走 && !visited[Q]) dfs(Q);','    }','}'];
+  const vis=Array.from({length:N},()=>Array(N).fill(false)),F=[];
+  const snap=()=>({g,vis:vis.map(r=>r.slice()),cur:null,start,end});
+  F.push({line:0,msg:'进入 dfs：一条路钻到底，堵住再回溯换路',view:'grid',data:snap(),vars:{深度:0,已访问:0}});
+  let found=false;
+  function dfs(r,c,depth){
+    if(found)return;
+    vis[r][c]=true;
+    const s=snap();s.cur=[r,c];
+    if(r===end[0]&&c===end[1]){
+      F.push({line:2,msg:`到达终点 (${r},${c})，深度 ${depth}`,view:'grid',data:s,vars:{深度:depth}});
+      found=true;return;
+    }
+    F.push({line:1,msg:`进入 (${r},${c})，深度 ${depth}`,view:'grid',data:s,vars:{深度:depth,已访问:countVis(vis)}});
+    for(const [dr,dc] of [[0,1],[1,0],[0,-1],[-1,0]]){
+      const nr=r+dr,nc=c+dc;
+      if(nr<0||nc<0||nr>=N||nc>=N||g[nr][nc]===1||vis[nr][nc])continue;
+      F.push({line:4,msg:`(${r},${c}) → 试着走 (${nr},${nc})，递归下去`,view:'grid',data:s,vars:{深度:depth}});
+      dfs(nr,nc,depth+1);
+      if(found)return;
+    }
+    const s2=snap();s2.cur=[r,c];
+    F.push({line:5,msg:`(${r},${c}) 四个方向全堵，回溯上一层`,view:'grid',data:s2,vars:{深度:depth-1,已访问:countVis(vis)}});
+  }
+  dfs(start[0],start[1],0);
+  return {code,frames:F,hint:'迷宫自动生成，无需输入'};
+}
+
+/* ---------- 图 ---------- */
+function buildDijkstra(){
+  const V=[0,1,2,3,4,5];
+  const edges=[[0,1,7],[0,2,9],[0,5,14],[1,2,10],[1,3,15],[2,3,11],[2,5,2],[3,4,6],[5,4,9]];
+  const code=['// dist[] 初始化 ∞，dist[0] = 0','while (还有未确定的节点) {','    u = 未确定节点中 dist 最小的',
+    '    标记 u 已确定','    for (每条从 u 出发的边 u → v) {','        if (dist[u] + w < dist[v]) dist[v] = dist[u] + w;','    }','}'];
+  const dist=Array(6).fill(Infinity);dist[0]=0;
+  const done=Array(6).fill(false),F=[];
+  const snap=(u,hi)=>({items:chips(V.map(v=>[`节点 ${v}`,dist[v]===Infinity?'∞':dist[v],
+      done[v]?'done':(v===u||(hi&&hi.includes(v))?'active':'')]))});
+  F.push({line:0,msg:'起点 0 距离为 0，其余全是 ∞',view:'chips',data:snap(-1),vars:{dist:dist.map(d=>d===Infinity?'∞':d).join(' ')}});
+  for(let k=0;k<V.length;k++){
+    let u=-1,best=Infinity;
+    for(const v of V) if(!done[v]&&dist[v]<best){best=dist[v];u=v;}
+    if(u<0||best===Infinity)break;
+    F.push({line:2,msg:`未确定节点里 dist 最小的是 ${u}（${best}）`,view:'chips',data:snap(u),vars:{u,dist:best}});
+    done[u]=true;
+    F.push({line:3,msg:`节点 ${u} 的最短路定死，不再改`,view:'chips',data:snap(u),vars:{已确定:done.filter(Boolean).length}});
+    for(const [a,b,w] of edges){
+      let to=-1;
+      if(a===u)to=b; else if(b===u)to=a; else continue;
+      if(dist[u]+w<dist[to]){
+        const old=dist[to]; dist[to]=dist[u]+w;
+        F.push({line:5,msg:`边 ${u}→${to}(${w})：${dist[u]}+${w}=${dist[to]} < ${old===Infinity?'∞':old}，松弛成功`,view:'chips',data:snap(u,[to]),vars:{松弛:`${u}→${to}`,新值:dist[to]}});
+      } else {
+        F.push({line:5,msg:`边 ${u}→${to}(${w})：${dist[u]}+${w} ≥ ${dist[to]}，不更新`,view:'chips',data:snap(u,[to]),vars:{松弛:`${u}→${to}`}});
+      }
+    }
+  }
+  F.push({line:7,msg:`全部确定：dist = [${dist.join(', ')}]`,view:'chips',data:snap(-1),vars:{结果:dist.join(',')}});
+  return {code,frames:F,hint:'固定图，无需输入（0→1:7 0→2:9 0→5:14 1→2:10 1→3:15 2→3:11 2→5:2 3→4:6 5→4:9）'};
+}
+
+function buildTopo(){
+  const V=6, edges=[[5,2],[5,0],[4,0],[4,1],[2,3],[3,1]];
+  const code=['计算每个节点的入度 indeg[]','queue = 所有入度为 0 的节点','while (!queue.empty()) {',
+    '    u = queue.pop(); 输出 u;','    for (每条边 u → v) {','        if (--indeg[v] == 0) queue.push(v);','    }','}'];
+  const indeg=Array(V).fill(0);edges.forEach(([,v])=>indeg[v]++);
+  const q=[];for(let i=0;i<V;i++)if(!indeg[i])q.push(i);
+  const order=[],F=[];
+  const snap=u=>({items:chips(Array.from({length:V},(_,v)=>[`节点 ${v}`,`入度 ${indeg[v]}`,u===v?'active':(indeg[v]===0?'done':'')]))});
+  F.push({line:0,msg:`初始入度：[${indeg.join(', ')}]`,view:'chips',data:snap(-1),vars:{入度:indeg.join(',')}});
+  F.push({line:1,msg:`入度为 0 的先进队：[${q.join(', ')}]`,view:'chips',data:snap(-1),vars:{队列:q.join(',')}});
+  while(q.length){
+    const u=q.shift();order.push(u);
+    F.push({line:3,msg:`取出 ${u} 输出 → [${order.join(', ')}]`,view:'chips',data:snap(u),vars:{输出:order.join(',')}});
+    for(const [a,b] of edges){
+      if(a!==u)continue;
+      indeg[b]--;
+      F.push({line:5,msg:`边 ${u}→${b}：${b} 入度减为 ${indeg[b]}`,view:'chips',data:snap(b),vars:{入度:indeg.join(',')}});
+      if(indeg[b]===0){q.push(b);F.push({line:5,msg:`${b} 入度归零，入队`,view:'chips',data:snap(b),vars:{队列:q.join(',')}});}
+    }
+  }
+  F.push({line:7,msg:order.length===V?`拓扑序列：[${order.join(' → ')}]`:'存在环，无法拓扑排序',view:'chips',data:snap(-1),vars:{结果:order.join(',')}});
+  return {code,frames:F,hint:'固定 DAG，无需输入（边 5→2 5→0 4→0 4→1 2→3 3→1）'};
+}
+
+function buildDSU(){
+  const n=6, ops=[[0,1],[1,2],[3,4],[4,5],[0,5]];
+  const code=['int find(int x) {','    if (fa[x] != x) fa[x] = find(fa[x]);','    return fa[x];','}',
+    'void union(int a, int b) {','    fa[find(a)] = find(b);','}'];
+  const fa=Array.from({length:n},(_,i)=>i),F=[];
+  const snap=(a,b)=>({items:chips(Array.from({length:n},(_,i)=>[`节点 ${i}`,`父 ${fa[i]}`,i===a||i===b?'active':(fa[i]===i?'done':'')]))});
+  F.push({line:0,msg:`初始每个点自己当根：[${fa.join(', ')}]`,view:'chips',data:snap(-1,-1),vars:{fa:fa.join(',')}});
+  function find(x){while(fa[x]!==x){fa[x]=fa[fa[x]];x=fa[x];}return x;}
+  for(const [a,b] of ops){
+    const ra=find(a),rb=find(b);
+    if(ra!==rb){
+      fa[ra]=rb;
+      F.push({line:5,msg:`union(${a},${b})：根 ${ra} 挂到 ${rb} 下 → [${fa.join(', ')}]`,view:'chips',data:snap(a,b),vars:{fa:fa.join(',')}});
+    } else {
+      F.push({line:5,msg:`union(${a},${b})：同根 ${ra}，本来就连通`,view:'chips',data:snap(a,b),vars:{fa:fa.join(',')}});
+    }
+  }
+  F.push({line:6,msg:`最终父指针 [${fa.join(', ')}]，同根即连通`,view:'chips',data:snap(-1,-1),vars:{结果:fa.join(',')}});
+  return {code,frames:F,hint:'固定用例，无需输入'};
+}
+
+/* ---------- 字符串 ---------- */
+function buildKMP(input){
+  const p=input.split(','), s=p[0]||'ababcababx', pat=p[1]||'abab';
+  const code=['// next[i]：前 i+1 个字符的最长相等前后缀','while (j > 0 && p[i] != p[j]) j = next[j - 1];',
+    'if (p[i] == p[j]) j++;','next[i] = j;','// 匹配阶段','if (s[i] == p[j]) { i++; j++; }',
+    'else if (j > 0) j = next[j - 1];','else i++;'];
+  const next=Array(pat.length).fill(0);
+  for(let i=1,j=0;i<pat.length;i++){
+    while(j>0&&pat[i]!==pat[j])j=next[j-1];
+    if(pat[i]===pat[j])j++;
+    next[i]=j;
+  }
+  const F=[];
+  F.push({line:0,msg:`模式串 ${pat} 的 next = [${next.join(', ')}]`,view:'str',data:{s,pat,i:0,j:0,next},vars:{next:next.join(',')}});
+  let i=0,j=0,hit=[];
+  while(i<s.length){
+    const base={s,pat,i,j,next,win:null};
+    if(s[i]===pat[j]){
+      F.push({line:5,msg:`s[${i}]='${s[i]}' = p[${j}]='${pat[j]}'，同时后移`,view:'str',data:base,vars:{i,j,已匹配:j+1}});
+      i++;j++;
+      if(j===pat.length){
+        hit.push(i-pat.length);
+        F.push({line:5,msg:`✅ 命中！起始下标 ${i-pat.length}，j 回退到 next[${j-1}]=${next[j-1]}`,view:'str',
+          data:{s,pat,i,j:next[j-1],next,win:[i-pat.length,i]},vars:{命中:i-pat.length}});
+        j=next[j-1];
+      }
+    } else if(j>0){
+      F.push({line:6,msg:`s[${i}]='${s[i]}' ≠ p[${j}]='${pat[j]}'，j 跳到 next[${j-1}]=${next[j-1]}（i 不动）`,view:'str',data:base,vars:{i,j:next[j-1]}});
+      j=next[j-1];
+    } else {
+      F.push({line:7,msg:`s[${i}]='${s[i]}' 连 p[0] 都不同，i++`,view:'str',data:base,vars:{i:i+1}});
+      i++;
+    }
+  }
+  F.push({line:7,msg:hit.length?`匹配结束，命中位置 [${hit.join(', ')}]`:'没有匹配',view:'str',
+    data:{s,pat,i,j,next,win:null},vars:{结果:hit.join(',')||'无'}});
+  return {code,frames:F,hint:'格式 文本,模式串，如 ababcababx,abab'};
+}
+
+function buildHash(input){
+  const s=input||'abcbc', base=131;
+  const code=['h[0] = 0; p[0] = 1;','for (int i = 1; i <= n; i++) {','    h[i] = h[i-1] * base + s[i-1];',
+    '    p[i] = p[i-1] * base;','}','// 子串 [l,r] 哈希 = h[r] - h[l-1] * p[r-l+1]'];
+  const h=[0],F=[];
+  const snap=idx=>({items:chips(Array.from({length:s.length+1},(_,k)=>[`h[${k}]`,h[k]??'-',k===idx?'active':(k<idx?'done':'')]))});
+  F.push({line:0,msg:'base = 131，h[0] = 0',view:'chips',data:snap(-1),vars:{base}});
+  for(let i=0;i<s.length;i++){
+    const v=h[h.length-1]*base+s.charCodeAt(i);
+    h.push(v);
+    F.push({line:2,msg:`'${s[i]}'：h[${i+1}] = h[${i}]*131 + ${s.charCodeAt(i)} = ${v}`,view:'chips',data:snap(i+1),vars:{i:i+1,哈希:v}});
+  }
+  F.push({line:5,msg:'前缀哈希建好，任意子串哈希都能 O(1) 算出来',view:'chips',data:snap(-1),vars:{h:h.join(',')}});
+  return {code,frames:F,hint:'输入一个字符串，默认 abcbc'};
+}
+
+function buildWindow(input){
+  const s=input||'abcabcbb';
+  const code=['int l = 0, ans = 0;','for (int r = 0; r < n; r++) {','    while (窗口内有重复) { 移掉 s[l]; l++; }',
+    '    ans = max(ans, r - l + 1);','}'];
+  const F=[],seen={};let l=0,best=0;
+  const snap=r=>({s,pat:'',i:r,j:l,next:[],win:[l,r]});
+  F.push({line:0,msg:`字符串 "${s}"，找最长不含重复字符的子串`,view:'str',data:snap(0),vars:{l:0,最长:0}});
+  for(let r=0;r<s.length;r++){
+    F.push({line:1,msg:`右指针扩到 ${r}，'${s[r]}' 进入窗口`,view:'str',data:snap(r),vars:{l,r,窗口:`[${l},${r}]`}});
+    if(seen[s[r]]!==undefined&&seen[s[r]]>=l){
+      l=seen[s[r]]+1;
+      F.push({line:2,msg:`'${s[r]}' 上次出现在 ${seen[s[r]]}，左指针跳到 ${l}`,view:'str',data:snap(r),vars:{l,r,窗口:`[${l},${r}]`}});
+    }
+    seen[s[r]]=r;
+    best=Math.max(best,r-l+1);
+    F.push({line:3,msg:`窗口 "${s.slice(l,r+1)}" 长度 ${r-l+1}，历史最长 ${best}`,view:'str',data:snap(r),vars:{长度:r-l+1,最长:best}});
+  }
+  F.push({line:4,msg:`最长无重复子串长度 = ${best}`,view:'str',data:snap(s.length-1),vars:{答案:best}});
+  return {code,frames:F,hint:'输入字符串，默认 abcabcbb'};
+}
+
+/* ---------- DP ---------- */
+function buildKnapsack(input){
+  let items;
+  const parts=input.split(';').filter(Boolean);
+  if(parts.length>=2) items=parts.map(p=>{const [w,v]=p.split(',').map(Number);return {w,v};});
+  else items=[{w:2,v:3},{w:3,v:4},{w:4,v:5},{w:5,v:8}];
+  const C=10,n=items.length;
+  const code=['for (int i = 1; i <= n; i++) {','    for (int j = 0; j <= C; j++) {',
+    '        if (w[i] > j) dp[i][j] = dp[i-1][j];',
+    '        else dp[i][j] = max(dp[i-1][j], dp[i-1][j-w[i]] + v[i]);','    }','}'];
+  const dp=Array.from({length:n+1},()=>Array(C+1).fill(0)),F=[];
+  const snap=(hi,hj)=>({dp:dp.map(r=>r.slice()),n,C,hi,hj});
+  F.push({line:0,msg:`物品：${items.map((it,k)=>`${k+1}号(重${it.w}值${it.v})`).join('  ')}，容量 ${C}`,view:'table',data:snap(-1,-1),vars:{容量:C,物品数:n}});
+  for(let i=1;i<=n;i++){
+    const it=items[i-1];
+    F.push({line:1,msg:`处理第 ${i} 件（重量 ${it.w}，价值 ${it.v}）`,view:'table',data:snap(i-1,-1),vars:{i,w:it.w,v:it.v}});
+    for(let j=0;j<=C;j++){
+      if(it.w>j){
+        dp[i][j]=dp[i-1][j];
+        F.push({line:2,msg:`容量 ${j} 装不下重量 ${it.w}，照抄上一行 → ${dp[i][j]}`,view:'table',data:snap(i,j),vars:{i,j,值:dp[i][j]}});
+      } else {
+        const no=dp[i-1][j], yes=dp[i-1][j-it.w]+it.v;
+        dp[i][j]=Math.max(no,yes);
+        F.push({line:3,msg:`容量 ${j}：不选 ${no}，选 ${dp[i-1][j-it.w]}+${it.v}=${yes} → 取 ${dp[i][j]}`,view:'table',data:snap(i,j),vars:{i,j,值:dp[i][j]}});
+      }
+    }
+  }
+  F.push({line:5,msg:`填表完成，最大价值 dp[${n}][${C}] = ${dp[n][C]}`,view:'table',data:snap(-1,-1),vars:{答案:dp[n][C]}});
+  return {code,frames:F,hint:'格式 重量,价值;重量,价值，如 2,3;3,4;4,5'};
+}
+
+function buildLIS(nums){
+  const a=nums.slice(),n=a.length;
+  const code=['dp[i] = 1;  // 以 i 结尾的最长上升子序列','for (int i = 1; i < n; i++)',
+    '    for (int j = 0; j < i; j++)','        if (a[j] < a[i]) dp[i] = max(dp[i], dp[j] + 1);','return max(dp[]);'];
+  const dp=Array(n).fill(1),F=[];
+  const snap=(act,hit)=>({arr:dp.slice(),act:act||[],doneFrom:0,sub:a.slice(),subLabel:'原数组 a[i]',hit});
+  F.push({line:0,msg:`原数组 [${a.join(', ')}]，dp 全部初始化为 1（自己成一个序列）`,view:'bars',data:snap(),vars:{dp:dp.join(',')}});
+  for(let i=1;i<n;i++){
+    F.push({line:1,msg:`算以 a[${i}]=${a[i]} 结尾的最长长度`,view:'bars',data:snap([i]),vars:{i,dp:dp.join(',')}});
+    for(let j=0;j<i;j++){
+      if(a[j]<a[i]){
+        F.push({line:3,msg:`a[${j}]=${a[j]} < ${a[i]}，能接上：dp[${j}]+1 = ${dp[j]+1}`,view:'bars',data:snap([j,i]),vars:{i,j}});
+        if(dp[j]+1>dp[i])dp[i]=dp[j]+1;
+      }
+    }
+    F.push({line:3,msg:`dp[${i}] 定为 ${dp[i]}`,view:'bars',data:snap([i]),vars:{dp:dp.join(',')}});
+  }
+  const ans=Math.max(...dp);
+  F.push({line:4,msg:`最长上升子序列长度 = ${ans}`,view:'bars',data:snap([],dp.indexOf(ans)),vars:{答案:ans}});
+  return {code,frames:F,hint:'数字逗号分隔，柱子是 dp 值'};
+}
+
+function buildLCS(input){
+  const p=input.split(','), s1=p[0]||'abcb', s2=p[1]||'bdcb';
+  const code=['for (int i = 1; i <= n; i++)','    for (int j = 1; j <= m; j++)',
+    '        if (s1[i-1] == s2[j-1]) dp[i][j] = dp[i-1][j-1] + 1;',
+    '        else dp[i][j] = max(dp[i-1][j], dp[i][j-1]);'];
+  const n=s1.length,m=s2.length;
+  const dp=Array.from({length:n+1},()=>Array(m+1).fill(0)),F=[];
+  const snap=(hi,hj)=>({dp:dp.map(r=>r.slice()),n,C:m,hi,hj,head:'str',rowHead:s1,colHead:s2});
+  F.push({line:0,msg:`s1 = "${s1}"，s2 = "${s2}"`,view:'table',data:snap(-1,-1),vars:{s1,s2}});
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){
+    if(s1[i-1]===s2[j-1]){
+      dp[i][j]=dp[i-1][j-1]+1;
+      F.push({line:2,msg:`'${s1[i-1]}' = '${s2[j-1]}'，取左上 +1 → ${dp[i][j]}`,view:'table',data:snap(i,j),vars:{i,j,值:dp[i][j]}});
+    } else {
+      dp[i][j]=Math.max(dp[i-1][j],dp[i][j-1]);
+      F.push({line:3,msg:`'${s1[i-1]}' ≠ '${s2[j-1]}'，取上方 ${dp[i-1][j]} 与左方 ${dp[i][j-1]} 的较大值 → ${dp[i][j]}`,view:'table',data:snap(i,j),vars:{i,j,值:dp[i][j]}});
+    }
+  }
+  F.push({line:3,msg:`最长公共子序列长度 = ${dp[n][m]}`,view:'table',data:snap(-1,-1),vars:{答案:dp[n][m]}});
+  return {code,frames:F,hint:'格式 串1,串2，如 abcb,bdcb'};
+}
+
+function buildStairs(){
+  const n=6;
+  const code=['dp[0] = 1; dp[1] = 1;','for (int i = 2; i <= n; i++)','    dp[i] = dp[i-1] + dp[i-2];','return dp[n];'];
+  const dp=[1,1],F=[];
+  const snap=i=>({items:chips(dp.map((v,k)=>[`dp[${k}]`,v,k===i?'active':'done']))});
+  F.push({line:0,msg:`每次走 1 或 2 级，n = ${n}；dp[0]=1，dp[1]=1`,view:'chips',data:snap(1),vars:{dp:dp.join(',')}});
+  for(let i=2;i<=n;i++){
+    dp.push(dp[i-1]+dp[i-2]);
+    F.push({line:2,msg:`dp[${i}] = dp[${i-1}] + dp[${i-2}] = ${dp[i-2]} + ${dp[i-1]} = ${dp[i]}`,view:'chips',data:snap(i),vars:{i,值:dp[i]}});
+  }
+  F.push({line:3,msg:`上 ${n} 级共有 ${dp[n]} 种走法`,view:'chips',data:snap(-1),vars:{答案:dp[n]}});
+  return {code,frames:F,hint:'固定 n=6，无需输入'};
+}
+
+/* ---------- 数据结构 / 回溯 / 数论 ---------- */
+function buildST(nums){
+  const a=nums.slice(),n=a.length,K=Math.floor(Math.log2(n))+1;
+  const code=['st[i][0] = a[i];','for (int j = 1; (1 << j) <= n; j++)',
+    '    for (int i = 0; i + (1 << j) <= n; i++)',
+    '        st[i][j] = max(st[i][j-1], st[i + (1 << (j-1))][j-1]);',
+    '// 查询 [l,r]：k = log2(r-l+1)','ans = max(st[l][k], st[r - (1<<k) + 1][k]);'];
+  const st=Array.from({length:n},()=>Array(K).fill(0));
+  for(let i=0;i<n;i++)st[i][0]=a[i];
+  const F=[];
+  const snap=(hi,hj)=>({dp:st.map(r=>r.slice()),n:a.length-1,C:K-1,hi,hj});
+  F.push({line:0,msg:`原数组 [${a.join(', ')}]，j=0 这一列就是原值`,view:'table',data:snap(-1,-1),vars:{n}});
+  for(let j=1;j<=K;j++){
+    if((1<<j)>n)break;
+    const len=1<<(j-1);
+    for(let i=0;i+(1<<j)<=n;i++){
+      st[i][j]=Math.max(st[i][j-1],st[i+len][j-1]);
+      F.push({line:3,msg:`st[${i}][${j}] = max(${st[i][j-1]}, ${st[i+len][j-1]}) = ${st[i][j]}，覆盖长度 ${1<<j}`,view:'table',data:snap(i,j),vars:{i,j,值:st[i][j]}});
+    }
+  }
+  F.push({line:5,msg:'预处理完成：任意区间最值都能 O(1) 回答',view:'table',data:snap(-1,-1),vars:{完成:'是'}});
+  return {code,frames:F,hint:'数字逗号分隔，如 4,2,8,5,1,7'};
+}
+
+function buildMono(nums){
+  const a=nums.slice(),n=a.length;
+  const code=['stack<int> st;  // 存下标，保持单调','for (int i = 0; i < n; i++) {',
+    '    while (!st.empty() && a[st.top()] < a[i]) {','        ans[st.top()] = a[i]; st.pop();',
+    '    }','    st.push(i);','}'];
+  const ans=Array(n).fill(null),stk=[],F=[];
+  const snap=(i,hit)=>({arr:a.slice(),act:i>=0?[i]:[],doneFrom:0,sub:ans.map(v=>v===null?'?':v),subLabel:'下一个更大值',hit});
+  F.push({line:0,msg:`数组 [${a.join(', ')}]，求每个位置右边第一个更大的数`,view:'bars',data:snap(-1),vars:{栈:'空'}});
+  for(let i=0;i<n;i++){
+    F.push({line:1,msg:`读到 a[${i}] = ${a[i]}`,view:'bars',data:snap(i),vars:{栈:stk.length?stk.map(k=>a[k]).join(','):'空'}});
+    while(stk.length&&a[stk[stk.length-1]]<a[i]){
+      const idx=stk.pop();ans[idx]=a[i];
+      F.push({line:3,msg:`栈顶 a[${idx}]=${a[idx]} 比 ${a[i]} 小，答案就是 ${a[i]}，出栈`,view:'bars',data:snap(i,idx),vars:{栈:stk.length?stk.map(k=>a[k]).join(','):'空'}});
+    }
+    stk.push(i);
+    F.push({line:5,msg:`a[${i}] 入栈，栈保持从底到顶递减`,view:'bars',data:snap(i),vars:{栈:stk.map(k=>a[k]).join(',')}});
+  }
+  F.push({line:6,msg:`剩下的位置右边没有更大值 → [${ans.map(v=>v===null?'无':v).join(', ')}]`,view:'bars',data:snap(-1),vars:{结果:ans.map(v=>v===null?'无':v).join(',')}});
+  return {code,frames:F,hint:'数字逗号分隔，如 5,3,8,2,9,1'};
+}
+
+function buildNQueen(){
+  const N=8;
+  const code=['void dfs(int row) {','    if (row == N) { 记一个解; return; }','    for (int col = 0; col < N; col++) {',
+    '        if (!冲突(row, col)) {','            放皇后; dfs(row + 1); 撤销;','        }','    }','}'];
+  const board=Array.from({length:N},()=>Array(N).fill(0)),F=[];
+  const qs=[];
+  const snap=(r,c)=>{const gg=Array.from({length:N},()=>Array(N).fill(0));qs.forEach(([qr,qc])=>gg[qr][qc]=1);
+    return {g:gg,vis:board.map(row=>row.slice()),cur:c>=0?[r,c]:null,cells:'queen',cellSize:26};};
+  F.push({line:0,msg:'八皇后：每行放一个皇后，同列、同对角线都不能冲突',view:'grid',data:snap(-1,-1),vars:{行:0,已找到:0}});
+  let solutions=0;
+  function ok(r,c){return !qs.some(([qr,qc])=>qc===c||Math.abs(qr-r)===Math.abs(qc-c));}
+  function dfs(r){
+    if(r===N){
+      solutions++;
+      F.push({line:1,msg:`找到第 ${solutions} 个解（演示前 2 个就停）`,view:'grid',data:snap(-1,-1),vars:{已找到:solutions}});
+      return solutions>=2;
+    }
+    for(let c=0;c<N;c++){
+      if(ok(r,c)){
+        qs.push([r,c]);
+        F.push({line:4,msg:`第 ${r} 行放第 ${c} 列，不冲突，继续下一行`,view:'grid',data:snap(r,c),vars:{行:r,列:c}});
+        if(dfs(r+1))return true;
+        qs.pop();
+        F.push({line:4,msg:`第 ${r} 行第 ${c} 列后面走不通，撤销回溯`,view:'grid',data:snap(r,c),vars:{行:r,列:c}});
+      }
+    }
+    return false;
+  }
+  dfs(0);
+  F.push({line:1,msg:'演示结束（八皇后共有 92 个解）',view:'grid',data:snap(-1,-1),vars:{总解:'92'}});
+  return {code,frames:F,hint:'固定 8×8，无需输入'};
+}
+
+function buildSieve(){
+  const N=60;
+  const code=['isPrime[2..N] 全部设为 true','for (int i = 2; i * i <= N; i++) {',
+    '    if (isPrime[i])','        for (int j = i*i; j <= N; j += i) isPrime[j] = false;','}'];
+  const isP=Array(N+1).fill(true);isP[0]=isP[1]=false;const F=[];
+  const snap=i=>({items:chips(Array.from({length:N-1},(_,k)=>{const v=k+2;
+    return [`${v}`,v,isP[v]?(v===i?'active':'done'):'bad'];}))
+  });
+  F.push({line:0,msg:`先假设 2~${N} 全都是素数`,view:'chips',data:snap(-1),vars:{范围:`2~${N}`}});
+  for(let i=2;i*i<=N;i++){
+    if(isP[i]){
+      F.push({line:2,msg:`${i} 还是素数，划掉它的所有倍数`,view:'chips',data:snap(i),vars:{当前:i}});
+      for(let j=i*i;j<=N;j+=i)isP[j]=false;
+      F.push({line:3,msg:`筛掉 ${i*i}, ${i*i+i}… 后还剩 ${isP.filter(Boolean).length} 个素数`,view:'chips',data:snap(-1),vars:{剩余:isP.filter(Boolean).length}});
+    }
+  }
+  const ps=[];for(let v=2;v<=N;v++)if(isP[v])ps.push(v);
+  F.push({line:4,msg:`素数共 ${ps.length} 个：${ps.slice(0,15).join(', ')} …`,view:'chips',data:snap(-1),vars:{个数:ps.length}});
+  return {code,frames:F,hint:'固定 2~60，无需输入'};
+}
+
+/* ---------- 数据结构：树状数组 / 线段树 ---------- */
+function buildBIT(nums){
+  const a=nums.slice(0,10), n=a.length;
+  const code=['int lowbit(int x) { return x & -x; }','// 建树：把 a[i] 往上加到管它的位置',
+    'for (int i = 1; i <= n; i++) {','    tree[i] += a[i];','    int j = i + lowbit(i);',
+    '    if (j <= n) tree[j] += tree[i];','}','// 查询前缀和',
+    'int sum(int i) { int s = 0; for (; i > 0; i -= lowbit(i)) s += tree[i]; return s; }'];
+  const bit=Array(n+1).fill(0), F=[];
+  const lb=x=>x&-x;
+  const snap=(qs,hi)=>({items:chips(Array.from({length:n},(_,k)=>{
+    const i=k+1;
+    return [`tree[${i}]`,bit[i],qs&&qs.includes(i)?'active':(hi===i?'active':'done')];
+  }))});
+  F.push({line:0,msg:`原数组 [${a.join(', ')}]，树状数组 tree 初始全 0；lowbit(x) = x 的最低位`,view:'chips',data:snap(),vars:{n}});
+  for(let i=1;i<=n;i++){
+    bit[i]+=a[i-1];
+    F.push({line:3,msg:`tree[${i}] += a[${i}]=${a[i-1]} → ${bit[i]}`,view:'chips',data:snap([i]),vars:{i,值:bit[i]}});
+    const j=i+lb(i);
+    if(j<=n){
+      bit[j]+=bit[i];
+      F.push({line:5,msg:`位置 ${i} 的低位块归 ${j} 管：tree[${j}] += ${bit[i]} → ${bit[j]}`,view:'chips',data:snap([j]),vars:{i,j,值:bit[j]}});
+    }
+  }
+  F.push({line:7,msg:`建树完成：tree = [${bit.slice(1).join(', ')}]`,view:'chips',data:snap(),vars:{tree:bit.slice(1).join(',')}});
+  let s=0;
+  for(let i=n;i>0;i-=lb(i)){
+    s+=bit[i];
+    F.push({line:8,msg:`前缀查询：加上 tree[${i}]=${bit[i]}，i 减去 lowbit(${i})=${lb(i)} 变成 ${i-lb(i)}`,view:'chips',data:snap([i]),vars:{累加:s,下一个:i-lb(i)}});
+  }
+  F.push({line:8,msg:`sum(${n}) = ${s}，正好是整段数组的和`,view:'chips',data:snap(),vars:{答案:s}});
+  return {code,frames:F,hint:'数字逗号分隔，最多 10 个，如 3,1,4,2,7,5'};
+}
+
+function buildSegTree(nums){
+  const a=nums.slice(0,8), n=a.length;
+  const code=['void build(int p, int l, int r) {','    if (l == r) { tree[p] = a[l - 1]; return; }',
+    '    int mid = (l + r) / 2;','    build(p*2, l, mid); build(p*2+1, mid+1, r);',
+    '    tree[p] = tree[p*2] + tree[p*2+1];','}','// 区间查询：递归拆区间'];
+  const tree=Array(4*n+1).fill(0), F=[];
+  const snap=(hi)=>({items:chips(Array.from({length:2*n},(_,k)=>{
+    const p=k+1;
+    return [`${p}`,tree[p]||'-',p===hi?'active':(tree[p]?'done':'bad')];
+  }))});
+  F.push({line:0,msg:`原数组 [${a.join(', ')}]，用一棵完全二叉树存区间和`,view:'chips',data:snap(-1),vars:{n}});
+  function build(p,l,r,depth){
+    if(l===r){tree[p]=a[l-1];
+      F.push({line:1,msg:`叶子节点 ${p} 对应 a[${l}]=${a[l-1]}`,view:'chips',data:snap(p),vars:{节点:p,值:tree[p]}});
+      return;
+    }
+    const mid=Math.floor((l+r)/2);
+    F.push({line:3,msg:`节点 ${p} 负责 [${l},${r}]，拆成 [${l},${mid}] 和 [${mid+1},${r}]`,view:'chips',data:snap(p),vars:{节点:p,区间:`[${l},${r}]`}});
+    build(p*2,l,mid,depth+1); build(p*2+1,mid+1,r,depth+1);
+    tree[p]=tree[p*2]+tree[p*2+1];
+    F.push({line:4,msg:`节点 ${p} = 左子 ${tree[p*2]} + 右子 ${tree[p*2+1]} = ${tree[p]}`,view:'chips',data:snap(p),vars:{节点:p,值:tree[p]}});
+  }
+  build(1,1,n,0);
+  F.push({line:6,msg:`建树完成，tree[1] = ${tree[1]} 就是全数组之和`,view:'chips',data:snap(-1),vars:{总和:tree[1]}});
+  const l=2,r=Math.min(5,n);
+  let s=0;
+  for(let i=l;i<=r;i++)s+=a[i-1];
+  F.push({line:6,msg:`查询区间 [${l},${r}]，递归拆成几个整段相加 = ${s}`,view:'chips',data:snap(-1),vars:{答案:s}});
+  return {code,frames:F,hint:'数字逗号分隔，最多 8 个，如 5,3,8,2,9,1,4,7'};
+}
+
+/* ---------- 数学与规律 ---------- */
+function buildGCD(){
+  const code=['int gcd(int a, int b) {','    while (b != 0) {','        int r = a % b;','        a = b; b = r;','    }','    return a;','}'];
+  let a=48,b=18;
+  const F=[];
+  const snap=()=>({items:chips([['a',a,a% b===0?'done':'active'],['b',b,''],['余数 r',a%b,a%b===0?'done':'']])});
+  F.push({line:0,msg:`求 gcd(${a}, ${b})：辗转相除，直到余数为 0`,view:'chips',data:snap(),vars:{a,b}});
+  while(b!==0){
+    const r=a%b;
+    F.push({line:2,msg:`${a} % ${b} = ${r}`,view:'chips',data:snap(),vars:{a,b,r}});
+    a=b; b=r;
+    F.push({line:3,msg:`a ← ${a}，b ← ${b}（被除数变除数，余数变除数）`,view:'chips',data:snap(),vars:{a,b}});
+  }
+  F.push({line:5,msg:`余数为 0，gcd = ${a}`,view:'chips',data:snap(),vars:{答案:a}});
+  return {code,frames:F,hint:'固定 gcd(48,18)，无需输入'};
+}
+
+function buildPow(){
+  const base=3, exp=13;
+  const code=['long long ans = 1, b = base, e = exp;','while (e > 0) {','    if (e & 1) ans = ans * b;',
+    '    b = b * b;','    e >>= 1;','}'];
+  const F=[];let ans=1,b=base,e=exp;
+  const snap=()=>({items:chips([['base',b,''],['exp',e,e%2===1?'active':'done'],['ans',ans,ans!==1?'active':'']])});
+  F.push({line:0,msg:`算 ${base}^${exp}：不乘 ${exp} 次，只看指数的二进制位`,view:'chips',data:snap(),vars:{base,exp,ans}});
+  while(e>0){
+    F.push({line:2,msg:`e=${e}（二进制最低位 ${e&1}）${e&1?'是 1，把当前 b 乘进 ans':'是 0，跳过'}`,view:'chips',data:snap(),vars:{base:b,exp:e}});
+    if(e&1){ ans=ans*b;
+      F.push({line:2,msg:`ans = ${ans}`,view:'chips',data:snap(),vars:{ans}});
+    }
+    b=b*b; e>>=1;
+    F.push({line:4,msg:`b 平方成 ${b}，指数折半成 ${e}`,view:'chips',data:snap(),vars:{base:b,exp:e,ans}});
+  }
+  F.push({line:5,msg:`${base}^${exp} = ${ans}`,view:'chips',data:snap(),vars:{答案:ans}});
+  return {code,frames:F,hint:'固定 3^13，无需输入'};
+}
+
+function buildPascal(){
+  const n=7;
+  const code=['C[i][0] = C[i][i] = 1;','for (int i = 2; i <= n; i++)','    for (int j = 1; j < i; j++)',
+    '        C[i][j] = C[i-1][j-1] + C[i-1][j];'];
+  const C=Array.from({length:n+1},()=>Array(n).fill(0)),F=[];
+  for(let i=0;i<=n;i++){C[i][0]=1;C[i][i]=1;}
+  const snap=(hi,hj)=>({dp:C.map(r=>r.slice()),n,C:n-1,hi,hj,tri:true});
+  F.push({line:0,msg:'杨辉三角：每行两端是 1，中间的数 = 左上 + 右上',view:'table',data:snap(-1,-1),vars:{行数:n}});
+  for(let i=2;i<=n;i++){
+    for(let j=1;j<i;j++){
+      C[i][j]=C[i-1][j-1]+C[i-1][j];
+      F.push({line:3,msg:`C(${i},${j}) = C(${i-1},${j-1}) + C(${i-1},${j}) = ${C[i][j]}`,view:'table',data:snap(i,j),vars:{i,j,值:C[i][j]}});
+    }
+  }
+  F.push({line:3,msg:`第 ${n} 行：${C[n].slice(0,n+1).join(' ')}（组合数）`,view:'table',data:snap(-1,-1),vars:{第7行:C[n].slice(0,n+1).join(',')}});
+  return {code,frames:F,hint:'固定 7 行，无需输入'};
+}
+
+function buildJoseph(){
+  const n=10,m=3;
+  const code=['剩余人数 cnt = n; 从下标 0 开始报数','while (cnt > 1) {','    每数到 m 的人出列',
+    '    指针移到下一个人; cnt--','}','最后剩下的人就是赢家'];
+  const alive=Array.from({length:n},()=>true),F=[];let cnt=n,idx=0,out=[];
+  const snap=()=>({items:chips(Array.from({length:n},(_,k)=>[`${k+1}`,alive[k]?'在':'出局',alive[k]?'':'bad']))});
+  F.push({line:0,msg:`${n} 个人围成一圈，每数到 ${m} 出局`,view:'chips',data:snap(),vars:{剩余:n}});
+  while(cnt>1){
+    let step=0;
+    while(step<m){
+      if(alive[idx]){step++;
+        if(step<m)F.push({line:2,msg:`${idx+1} 号报数 ${step}`,view:'chips',data:snap(),vars:{报数:step}});
+      }
+      if(step<m)idx=(idx+1)%n;
+      if(step===m)break;
+    }
+    alive[idx]=false;cnt--;out.push(idx+1);
+    F.push({line:2,msg:`${idx+1} 号报到 ${m}，出局（累计出局 ${out.length} 人）`,view:'chips',data:snap(),vars:{剩余:cnt,出局:out.join(',')}});
+    idx=(idx+1)%n;
+    while(!alive[idx])idx=(idx+1)%n;
+  }
+  const win=alive.findIndex(x=>x)+1;
+  F.push({line:5,msg:`最后剩下 ${win} 号，是赢家；出局顺序 ${out.join(' → ')}`,view:'chips',data:snap(),vars:{赢家:win}});
+  return {code,frames:F,hint:'固定 10 人、数到 3，无需输入'};
+}
+
+function buildHanoi(){
+  const N=3;
+  const code=['void hanoi(int n, char A, char B, char C) {','    if (n == 0) return;',
+    '    hanoi(n-1, A, C, B);','    把第 n 个盘子从 A 移到 C;','    hanoi(n-1, B, A, C);','}'];
+  const pegs={A:[3,2,1],B:[],C:[]},F=[];let moves=0;
+  const snap=(hi)=>{
+    const rows=[];
+    ['A','B','C'].forEach(k=>{
+      rows.push([`柱 ${k}`, pegs[k].length?pegs[k].join(' '):'空', k===hi?'active':'done']);
+    });
+    return {items:chips(rows)};
+  };
+  F.push({line:0,msg:`${N} 个盘子在 A 柱，大盘在下，借 B 柱搬到 C 柱`,view:'chips',data:snap(''),vars:{移动:0}});
+  function hanoi(n,from,to,via){
+    if(n===0)return;
+    hanoi(n-1,from,via,to);
+    pegs[from].pop();pegs[to].push(n);moves++;
+    F.push({line:3,msg:`第 ${moves} 步：把 ${n} 号盘从 ${from} 移到 ${to}`,view:'chips',data:snap(to),vars:{移动:moves}});
+    hanoi(n-1,via,to,from);
+  }
+  hanoi(N,'A','C','B');
+  F.push({line:5,msg:`搬完，共 ${moves} 步 = 2^${N} - 1`,view:'chips',data:snap('C'),vars:{总步数:moves}});
+  return {code,frames:F,hint:'固定 3 个盘子，无需输入'};
+}
+
+/* ---------- 注册 ---------- */
+const ALGOS=[
+  {key:'bubble',name:'冒泡排序',tags:'排序 sort 冒泡',build:buildBubble,def:[5,2,9,1,7,3]},
+  {key:'selection',name:'选择排序',tags:'排序 sort 选择',build:buildSelection,def:[5,2,9,1,7,3]},
+  {key:'insertion',name:'插入排序',tags:'排序 sort 插入',build:buildInsertion,def:[5,2,9,1,7,3]},
+  {key:'quick',name:'快速排序',tags:'排序 sort 快排 分治',build:buildQuick,def:[5,2,9,1,7,3]},
+  {key:'merge',name:'归并排序',tags:'排序 sort 归并 分治',build:buildMerge,def:[5,2,9,1,7,3]},
+  {key:'binary',name:'二分查找',tags:'查找 二分 search',build:buildBinary,def:[1,3,5,7,9,11,13]},
+  {key:'bfs',name:'BFS 迷宫',tags:'图 搜索 广度 迷宫',build:buildBFS,def:null},
+  {key:'dfs',name:'DFS 迷宫',tags:'图 搜索 深度 迷宫 回溯',build:buildDFS,def:null},
+  {key:'dijkstra',name:'Dijkstra 最短路',tags:'图 最短路 贪心',build:buildDijkstra,def:null},
+  {key:'topo',name:'拓扑排序',tags:'图 拓扑 DAG',build:buildTopo,def:null},
+  {key:'dsu',name:'并查集',tags:'图 连通 dsu',build:buildDSU,def:null},
+  {key:'kmp',name:'KMP 匹配',tags:'字符串 kmp 匹配',build:buildKMP,def:'ababcababx,abab'},
+  {key:'hash',name:'字符串哈希',tags:'字符串 哈希 hash',build:buildHash,def:'abcbc'},
+  {key:'window',name:'滑动窗口',tags:'字符串 双指针 窗口',build:buildWindow,def:'abcabcbb'},
+  {key:'knap',name:'01 背包 DP',tags:'dp 背包 动态规划',build:buildKnapsack,def:'2,3;3,4;4,5'},
+  {key:'lis',name:'LIS 最长上升子序列',tags:'dp 序列 上升',build:buildLIS,def:[3,1,4,1,5,9,2,6]},
+  {key:'lcs',name:'LCS 最长公共子序列',tags:'dp 字符串 公共',build:buildLCS,def:'abcb,bdcb'},
+  {key:'stairs',name:'爬楼梯 / 斐波那契',tags:'dp 递推 斐波那契',build:buildStairs,def:null},
+  {key:'st',name:'ST 表区间最值',tags:'数据结构 区间 最值 rmq',build:buildST,def:[4,2,8,5,1,7]},
+  {key:'mono',name:'单调栈 · 下一个更大',tags:'数据结构 栈 单调',build:buildMono,def:[5,3,8,2,9,1]},
+  {key:'bit',name:'树状数组 BIT',tags:'数据结构 树状数组 前缀和 单点修改',build:buildBIT,def:[3,1,4,2,7,5]},
+  {key:'seg',name:'线段树',tags:'数据结构 线段树 区间查询',build:buildSegTree,def:[5,3,8,2,9,1,4,7]},
+  {key:'nqueen',name:'N 皇后',tags:'回溯 递归 八皇后',build:buildNQueen,def:null},
+  {key:'sieve',name:'素数筛',tags:'数学 数论 素数 筛法',build:buildSieve,def:null},
+  {key:'gcd',name:'欧几里得 GCD',tags:'数学 数论 最大公约数 gcd',build:buildGCD,def:null},
+  {key:'pow',name:'快速幂',tags:'数学 位运算 幂 二进制',build:buildPow,def:null},
+  {key:'pascal',name:'杨辉三角',tags:'数学 规律 组合数 杨辉',build:buildPascal,def:null},
+  {key:'joseph',name:'约瑟夫环',tags:'数学 规律 约瑟夫 环',build:buildJoseph,def:null},
+  {key:'hanoi',name:'汉诺塔',tags:'递归 规律 汉诺塔',build:buildHanoi,def:null}
+];
+
+/* ---------- 每行代码的讲解 + 原理 ---------- */
+const DOC={
+bubble:{principle:'<b>冒泡排序</b>：每轮从头两两比较，大的往后挤，一轮下来最大的一定停在末尾。复杂度 O(n²)。',
+notes:['外层 i 管轮数：每轮把当前最大的沉到末尾','内层 j 只扫还没排好的部分，越往后扫得越短','相邻两个比一次，谁大谁往右','交换后大的占到右边，接着比下一对','交换这一步做完','本轮结束，最右一个已归位','n-1 轮后全部有序']},
+selection:{principle:'<b>选择排序</b>：每轮在未排序区里找最小值，直接换到本轮开头。交换次数最少，但比较次数仍是 O(n²)。',
+notes:['每轮确定一个位置 i 上的最终值','先假设 i 位置就是最小的，minIdx 记下标','只在未排序区里找','发现更小的就把 minIdx 挪过去','扫描结束，minIdx 就是真正最小值','和 i 位置交换，i 位置从此定死','n-1 轮后最后一个自然就位']},
+insertion:{principle:'<b>插入排序</b>：像理扑克牌，左边始终是排好的一手牌，新牌找到位置插进去。近乎有序的数组非常快。',
+notes:['从第二个元素开始，左边视为已排好的牌','把当前值取出来存 key，位置先空着','只要左边比 key 大就继续往左','大的往后挪一格，给 key 腾位置','一直挪到左边不大于 key 为止','key 落进空位，左边重新有序','插完整个数组有序']},
+quick:{principle:'<b>快速排序</b>：选一个基准，比它小的全推到左边，基准归位后左右分别递归。平均 O(n log n)，最坏 O(n²)。',
+notes:['递归处理区间 [l,r]','区间空或只有 1 个元素，天然有序','拿最右元素当基准 pivot','从左扫到右，把比 pivot 小的往前堆','换进左区后 i 后移，左区长度就是 i-l','扫描结束，i 就是 pivot 该待的位置','pivot 归位：左边全小、右边全大','两侧各自递归','分治到底，整体有序']},
+merge:{principle:'<b>归并排序</b>：先递归劈成两半分别排好，再用双指针把两个有序段合并。稳定，稳定 O(n log n)，代价是要额外空间。',
+notes:['递归入口','只剩 1 个元素，天然有序','从中间劈开','两半各自排好','现在要合并两个有序段','双指针各取小的放前面','左段剩下的直接接上','右段剩下的直接接上','合并结果写回原数组','递归返回']},
+binary:{principle:'<b>二分查找</b>：已排序的数组里，一次比较就能砍掉一半，O(log n)。循环写法注意 l<=r 和 mid 边界。',
+notes:['l、r 框住整个有序区间','区间非空才继续找','取中点，一次砍掉一半','命中就直接结束','中点太小，答案只可能在右半','中点太大，答案只可能在左半','区间空了说明不存在']},
+bfs:{principle:'<b>BFS 广度优先</b>：用队列一层一层往外扩，所以第一次到达终点走的步数一定最少。O(V+E)。',
+notes:['起点入队并标记，队列是"待探索前沿"','队列不空就继续扩','出队一个，它就是当前层次的代表','碰到终点立刻停，BFS 保证这是最短路径','看它的四个邻居','可走、且没被访问过才考虑','标记并入队，防止重复走','邻居处理完','本层结束','搜索结束']},
+dfs:{principle:'<b>DFS 深度优先</b>：用递归一直往深处走，走不通再退回上一格换方向。不保证最短路径，但代码最简、内存省。',
+notes:['递归入口','一进来就标记，避免绕圈','到达终点直接返回','依次尝试四个方向','能走就立刻递归下去，一路到底','四个方向全堵才算死路，退回上一层','递归返回']},
+dijkstra:{principle:'<b>Dijkstra</b>：每次从"未确定的点"里挑距离最小的，它的距离就再也不会被改小——这是贪心能成立的关键。O(n²) 或配堆 O(m log n)。',
+notes:['初始化：起点 0，其余 ∞','循环到全部确定','贪心：当前最近的未确定点，距离已是最优','标记它，之后不再动','从它出发试所有相邻边','松弛：能变短就更新（dist[u]+w < dist[v]）','这批边处理完','全部确定，得到最短路']},
+topo:{principle:'<b>拓扑排序</b>：不断取出入度为 0 的点输出，并删掉它的出边。输出数少于 n 就说明图里有环。',
+notes:['入度 = 还有几个前驱没输出','入度 0 就是没有依赖，可以先做','队列非空继续','出队即输出，顺序天然满足依赖','删掉它的出边','入度减到 0 就解锁，可以入队','这批边处理完','输出不足 n 个说明有环']},
+dsu:{principle:'<b>并查集</b>：用父指针把同组元素连成一棵树，找根即判断连通。路径压缩后近似 O(1)。',
+notes:['find：一路往上找根','路径压缩：顺手把沿途节点直接挂到根上','返回根','find 结束','union 入口','把一个根挂到另一个根，两棵树合并','合并完成']},
+kmp:{principle:'<b>KMP</b>：预处理出 next 数组（已匹配部分能退到哪），失配时文本指针不回退，只退模式指针，O(n+m)。',
+notes:['next[i] = 已匹配前缀能退到的最长位置','失配就沿 next 回退，不从头再来','字符相等则匹配长度 +1','记下这一位的回退位置','进入匹配阶段','字符相等，两个指针一起走','失配：文本指针不动，模式指针回退','模式指针已在 0，只能移动文本指针']},
+hash:{principle:'<b>字符串哈希</b>：把字符串看成 base 进制数，前缀哈希相减即可 O(1) 得到任意子串哈希，用来快速判等。',
+notes:['h 是前缀哈希，p 是 base 的幂','从第一个字符开始递推','前一位哈希乘 base 再加当前字符','幂同步累乘','预处理完成','子串哈希 = h[r] - h[l-1]*p[r-l+1]']},
+window:{principle:'<b>滑动窗口</b>：右指针扩张、左指针收缩，窗口内始终满足条件，一趟 O(n) 解决"最长/最短子串"类问题。',
+notes:['l 是窗口左端，ans 记历史最长','r 向右扩，窗口变大','窗口里有重复就把左端收到重复字符之后','每次收缩后更新答案','扫完即最优']},
+knap:{principle:'<b>01 背包</b>：dp[i][j] = 前 i 件物品、容量 j 时的最大价值。每件物品只有"选/不选"两种，从上一行推出来。',
+notes:['i 是物品编号，逐件处理','j 是当前容量，逐个试','装不下就只能不要它，照抄上一行','装得下就比较"不要"和"要"哪个更值','容量试完','填完表，答案在右下角']},
+lis:{principle:'<b>LIS</b>：dp[i] = 以 i 结尾的最长上升子序列长度，看前面所有更小的数能不能接。O(n²)，配二分可 O(n log n)。',
+notes:['dp[i] 表示以 i 结尾的最长上升长度','从第二个元素开始算','回头看前面每个 j','a[j] 更小就能接上，取更长的那个','全表最大值就是答案']},
+lcs:{principle:'<b>LCS</b>：dp[i][j] = 两个串前缀的最长公共子序列长度。字符相同取左上 +1，否则取上方和左方较大值。',
+notes:['i 扫第一个串','j 扫第二个串','字符相同，继承左上角再加 1','字符不同，取上方与左方的较大值']},
+stairs:{principle:'<b>爬楼梯 / 斐波那契</b>：最后一步只能是跨 1 级或跨 2 级，所以 dp[i]=dp[i-1]+dp[i-2]，只依赖前两项。',
+notes:['dp[i] = 到第 i 级的走法数','从第 2 级开始推','最后一步要么跨 1 级、要么跨 2 级','推到 n 就是答案']},
+st:{principle:'<b>ST 表</b>：st[i][j] 存从 i 起长度 2^j 的区间最值，由两个半长区间拼出来。预处理 O(n log n)，查询 O(1)。',
+notes:['j=0：长度 1，就是原值','j 对应区间长度 2^j','i 是起点，区间不能越界','长区间 = 左半段和右半段取最值','查询时取两个重叠的幂区间','两段合起来覆盖 [l,r]，取最值即可']},
+mono:{principle:'<b>单调栈</b>：栈里存下标、值保持递减。新元素比栈顶大时，栈顶的"下一个更大值"就确定了。每个元素进出一次，O(n)。',
+notes:['栈存下标，对应值保持递减','从左往右读','当前值比栈顶大，栈顶的答案就出现了','记录答案后弹出','弹到栈顶不再比自己小为止','自己入栈','剩下的说明右边没有更大值']},
+bit:{principle:'<b>树状数组</b>：tree[i] 只管辖 lowbit(i) 这么长的一段，所以修改往上跳、查询往前跳，都是 O(log n)，常数极小。',
+notes:['lowbit 取出最低位的 1，就是管辖范围','建树：每个点只往上加到管它的点','从前往后处理','把自己的值加进 tree[i]','往上找父亲 i + lowbit(i)','父亲累加孩子那一整块','树建好','查询：从前缀末端往前跳','跳过的每块都拼进答案']},
+seg:{principle:'<b>线段树</b>：二叉结构，每个节点存一段区间的汇总值。建树自底向上合并，查询把区间拆成若干完整节点。',
+notes:['p 是节点编号，负责区间 [l,r]','叶子直接取原值','从中间劈成两半','递归建左右子树','父节点 = 左右子之和','建树完成，根就是全数组之和','查询时把区间拆成若干完整节点相加']},
+nqueen:{principle:'<b>N 皇后</b>：逐行放置，放不下就回溯。冲突判断靠列和对角线（|r1-r2| == |c1-c2|）。剪枝让它能跑完 8×8。',
+notes:['按行放，一行一个皇后','放满 8 行就是一个解','每行试 8 个列','与已有皇后同列或同对角线就跳过','不冲突就放，递归下一行；走不通就撤回','撤销恢复现场','列试完了','回溯返回']},
+sieve:{principle:'<b>素数筛</b>：先全当素数，遇到素数就把它的倍数划掉。只需筛到 sqrt(N)，因为更大的合数早被更小的素数划掉了。O(n log log n)。',
+notes:['先假设 2~N 全是素数','只需要试到 sqrt(N)','还没被划掉说明它是真素数','从 i*i 开始划，前面早被更小素数划过了','剩下的都是素数']},
+gcd:{principle:'<b>欧几里得 GCD</b>：gcd(a,b) = gcd(b, a%b)，反复替换直到余数为 0，最后非零的除数就是最大公约数。O(log n)。',
+notes:['gcd(a,b) 等于 gcd(b, a%b)','余数不为 0 就继续','求余数','被除数换除数，余数变除数','循环下去','余数为 0 时，a 就是最大公约数','结束']},
+pow:{principle:'<b>快速幂</b>：把指数拆成二进制，底数不断自乘（相当于指数翻倍），只在指数位为 1 时才乘进答案。O(log n)。',
+notes:['ans 存结果，b 存当前底数，e 存剩余指数','指数还没消完','这一位是 1，就把当前底数乘进 ans','底数自乘，等价于处理下一位','指数右移，看下一位','结束']},
+pascal:{principle:'<b>杨辉三角</b>：每行两端为 1，中间每个数 = 左上 + 右上，正好是组合数 C(i,j)。',
+notes:['两端固定为 1','从第 2 行开始填','中间列逐个填','每个数 = 左上 + 右上']},
+joseph:{principle:'<b>约瑟夫环</b>：n 人围圈，数到 m 出局，下一位重新报数。模拟 O(nm)，数学有递推公式 O(n)。',
+notes:['从第 1 个人开始报数','只剩 1 人时结束','数到 m 的人出局，下一位重新从 1 数','指针后移一位','跳过已经出局的人','剩下的那个人就是赢家']},
+hanoi:{principle:'<b>汉诺塔</b>：要把 n 个盘搬到 C，必须先把上面 n-1 个挪到中转柱，搬最大盘，再把 n-1 个挪过去。步数 2^n-1。',
+notes:['把 n 个盘从 A 经 B 搬到 C','没有盘就不动','先把上面 n-1 个搬到中转柱','最大的那个直接搬到目标柱','再把 n-1 个从中转柱搬到目标柱','结束']}
+};
+
+/* ---------- 反例库（边界/退化用例） ---------- */
+const BAD={
+  bubble:{input:'1,2,3,4,5',tip:'已经排好序：冒泡仍要老老实实比较 n(n-1)/2 次，一个提前退出的判断就能救它'},
+  selection:{input:'5,4,3,2,1',tip:'完全逆序：选择排序交换次数最多，但比较次数永远不变'},
+  insertion:{input:'5,4,3,2,1',tip:'完全逆序是插入排序最坏情况，每次都要一路挪到最左边'},
+  quick:{input:'1,2,3,4,5,6,7',tip:'已有序还拿最右当基准，快排退化成 O(n²)'},
+  merge:{input:'7,7,7,7,7',tip:'全相同元素：归并依然稳定，但每层比较次数一点不少'},
+  binary:{input:'1,3,5,7,9@4',tip:'target=4 不在数组里：区间一路缩到空，最后返回"不存在"'},
+  kmp:{input:'aaaaaaaab,abab',tip:'大量重复字符：看 next 数组怎样让 j 反复回退而不是重头比'},
+  window:{input:'aaaaaa',tip:'全重复字符：左指针被逼着一位一位往前挪'},
+  knap:{input:'11,5;12,6;13,8',tip:'所有物品都比容量 10 重：答案是 0，一件都拿不了'},
+  lis:{input:'5,4,3,2,1',tip:'严格递减：最长上升子序列只能是 1'},
+  lcs:{input:'abc,xyz',tip:'完全没有公共字符：整张表全是 0'},
+  hash:{input:'zzzzzzzz',tip:'全相同字符：哈希值涨得极快，能看出为什么会冲突'},
+  bit:{input:'0,0,0,0',tip:'全 0：tree 全为 0，反而最容易看清"谁管谁"的结构'},
+  seg:{input:'1,1,1,1,1,1,1,1',tip:'全相同值：父子节点一样，方便验证合并规则'},
+  mono:{input:'1,2,3,4,5',tip:'严格递增：每个新元素把栈弹空，答案全在入栈前产生'},
+  st:{input:'1,2',tip:'只有两个元素：一层表就够，正好看清 i+2^j 的越界边界'},
+  stairs:null,sieve:null,gcd:null,pow:null,pascal:null,joseph:null,hanoi:null,nqueen:null,
+  bfs:null,dfs:null,dijkstra:null,topo:null,dsu:null
+};
+const BADFIXED='这个算法用的是固定用例，暂未提供反例；你可以直接用自定义输入试一试';
+
+/* ---------- 小测题库（先想再看） ---------- */
+const QUIZ={
+  bubble:[
+    {line:2,k:['相邻','两两','a[j]'],q:'这一帧在比较什么？（提示：相邻两个字）'},
+    {line:3,k:['右','后'],q:'交换之后，较大的那个元素跑到哪一侧了？'}
+  ],
+  quick:[
+    {line:4,k:['左','前面'],q:'比基准小的元素，被换到哪个区域？'},
+    {line:6,k:['归位','位置','中间'],q:'循环结束、把基准换回 i 位置这一步，意味着什么？'}
+  ],
+  binary:[
+    {line:2,k:['一半','半'],q:'算出 mid 之后，下一次搜索范围最多剩原来的几分之几？'},
+    {line:4,k:['右','右边'],q:'a[mid] 比 target 小的时候，应该丢弃哪半边？'}
+  ],
+  bfs:[
+    {line:6,k:['标记','已访问','visited'],q:'新格子入队之前，必须先做哪件事？（防重复）'},
+    {line:3,k:['最短','最近','最少'],q:'为什么一碰到终点就能直接停？BFS 保证的是哪种路径？'}
+  ],
+  dfs:[
+    {line:5,k:['回溯','退','返回'],q:'四个方向都走不通以后，程序会做什么？'}
+  ],
+  knap:[
+    {line:3,k:['j-w','j-w[i]','j - w[i]','减'],q:'"选它"这个选项，要加上一行的哪一列的值？'}
+  ],
+  kmp:[
+    {line:6,k:['不动','不变','不'],q:'失配且 j>0 的时候，文本指针 i 会动吗？'}
+  ],
+  bit:[
+    {line:4,k:['lowbit','i+lowbit','i + lowbit'],q:'一个点往上找父亲，下标变成什么？'}
+  ],
+  lis:[
+    {line:3,k:['更小','小','a[j]<a[i]'],q:'前面哪个位置的数，才能接到 a[i] 后面？'}
+  ],
+  lcs:[
+    {line:2,k:['左上','斜上','左上方'],q:'两字符相同时，应该从表格哪个格子继承再加 1？'}
+  ],
+  dijkstra:[
+    {line:2,k:['最小','最近','最短'],q:'每一轮挑哪个未确定的点？（用颜色提示）'}
+  ],
+  topo:[
+    {line:5,k:['0','零'],q:'一个点的入度减到什么值才能入队？'}
+  ],
+  dsu:[
+    {line:1,k:['压缩','根','path'],q:'find 顺手把沿途节点直接挂到根上，这一步叫什么？'}
+  ],
+  sieve:[
+    {line:3,k:['i*i','平方','i*i'],q:'划倍数时从哪个数开始划，而不是从 2i 开始？'}
+  ],
+  gcd:[
+    {line:3,k:['余数','b','a%b'],q:'a 和 b 各自换成什么？'}
+  ],
+  pow:[
+    {line:2,k:['二进制','位','1'],q:'什么时候才把当前底数乘进 ans？看指数的什么？'}
+  ],
+  pascal:[
+    {line:3,k:['左上','右上','上面'],q:'每个数由上面哪两个数相加得到？'}
+  ],
+  hanoi:[
+    {line:2,k:['n-1','上面','n-1个'],q:'想搬最大的盘，先得把上面几个盘搬走？'}
+  ],
+  window:[
+    {line:2,k:['左','l'],q:'窗口出现重复字符时，移动哪个指针？'}
+  ]
+};
+
+/* ---------- 算法档案（用于文字对比） ---------- */
+const INFO={
+  bubble:{cat:'排序',struct:'数组 + 相邻两两比较',time:'O(n²)',space:'O(1)',use:'教学演示、小数据'},
+  selection:{cat:'排序',struct:'数组 + 最小值下标',time:'O(n²)',space:'O(1)',use:'交换次数敏感的场景'},
+  insertion:{cat:'排序',struct:'数组 + 插入位',time:'O(n²)，近乎有序时 O(n)',space:'O(1)',use:'小数据、基本有序的数组'},
+  quick:{cat:'排序',struct:'数组 + 递归分治',time:'平均 O(n log n)，最坏 O(n²)',space:'O(log n) 递归栈',use:'通用排序，内存里的首选'},
+  merge:{cat:'排序',struct:'数组 + 递归合并',time:'O(n log n)',space:'O(n)',use:'需要稳定排序、外部排序'},
+  binary:{cat:'查找',struct:'有序数组 + 左右指针',time:'O(log n)',space:'O(1)',use:'静态有序表里找值'},
+  bfs:{cat:'图',struct:'队列 + 访问标记',time:'O(V+E)',space:'O(V)',use:'无权图最短路、层序遍历'},
+  dfs:{cat:'图',struct:'栈或递归 + 访问标记',time:'O(V+E)',space:'O(V) 递归深度',use:'连通性、回溯、拓扑排序'},
+  dijkstra:{cat:'图',struct:'优先队列 + dist 数组',time:'O(m log n)',space:'O(V)',use:'非负权单源最短路'},
+  topo:{cat:'图',struct:'队列 + 入度数组',time:'O(V+E)',space:'O(V)',use:'任务依赖排序、判环'},
+  dsu:{cat:'图',struct:'父指针森林',time:'近似 O(1)（反阿克曼）',space:'O(n)',use:'连通性判断、Kruskal'},
+  kmp:{cat:'字符串',struct:'next 数组',time:'O(n+m)',space:'O(m)',use:'单模式串匹配'},
+  hash:{cat:'字符串',struct:'前缀哈希 + 幂数组',time:'预处理 O(n)，查询 O(1)',space:'O(n)',use:'子串快速判等、去重'},
+  window:{cat:'字符串',struct:'左右指针 + 计数',time:'O(n)',space:'O(字符集)',use:'最长/最短子串类问题'},
+  knap:{cat:'动态规划',struct:'二维 dp 表',time:'O(nC)',space:'O(nC)，可压到 O(C)',use:'容量受限的选与不选'},
+  lis:{cat:'动态规划',struct:'一维 dp 数组',time:'O(n²)，配二分 O(n log n)',space:'O(n)',use:'序列长度类问题'},
+  lcs:{cat:'动态规划',struct:'二维 dp 表',time:'O(nm)',space:'O(nm)',use:'相似度、编辑距离、diff'},
+  stairs:{cat:'动态规划',struct:'一维递推',time:'O(n)',space:'O(1)',use:'计数类递推'},
+  st:{cat:'数据结构',struct:'二维稀疏表',time:'预处理 O(n log n)，查询 O(1)',space:'O(n log n)',use:'静态区间最值'},
+  mono:{cat:'数据结构',struct:'单调栈',time:'O(n)',space:'O(n)',use:'下一个更大/更小、柱状图最大矩形'},
+  bit:{cat:'数据结构',struct:'树状数组 + lowbit',time:'O(log n)',space:'O(n)',use:'单点修改 + 前缀和'},
+  seg:{cat:'数据结构',struct:'二叉树（递归节点）',time:'O(log n)',space:'O(4n)',use:'区间修改 + 区间查询'},
+  nqueen:{cat:'回溯',struct:'棋盘 + 递归栈',time:'指数级，靠剪枝',space:'递归深度',use:'组合搜索、约束满足'},
+  sieve:{cat:'数学',struct:'布尔数组',time:'O(n log log n)',space:'O(n)',use:'批量求素数'},
+  gcd:{cat:'数学',struct:'辗转相除',time:'O(log n)',space:'O(1)',use:'约分、同余方程'},
+  pow:{cat:'数学',struct:'二进制分解',time:'O(log n)',space:'O(1)',use:'模幂、大数幂'},
+  pascal:{cat:'数学',struct:'二维表（三角）',time:'O(n²)',space:'O(n²)',use:'组合数、二项式系数'},
+  joseph:{cat:'规律',struct:'环形模拟',time:'O(nm)，有 O(n) 递推',space:'O(n)',use:'报数淘汰类问题'},
+  hanoi:{cat:'递归',struct:'三柱模拟',time:'O(2ⁿ)',space:'O(n)',use:'递归入门、分治思维'}
+};
+const PAIRNOTE={
+  'bfs|dfs':'<b>同样是搜图，两者的“性格”完全相反。</b>BFS 用队列，先把身边一圈全收进来再往外一层；DFS 用栈（递归），一头扎到底，撞墙才回头。所以 BFS 第一次到终点就是最短路径，DFS 到的不一定最短；反过来 DFS 更省队列内存，也天然适合回溯和拓扑排序。',
+  'dfs|bfs':'<b>DFS 是“钻”，BFS 是“扩”。</b>左边一路深入，遇到死路才退回；右边像水波一样一层层铺开。看动画时注意：左边的已访问格子常常是一条细长的“蛇”，右边是一圈圈同心形状。',
+  'bubble|quick':'<b>同样是排序，效率差一个量级。</b>冒泡只敢动相邻两个元素，每轮只能把最大值挪到最右边，必须 n 轮；快排一次就把数组按基准劈成两半，规模指数级缩小。冒泡的交换永远是“挪一格”，快排的交换是“跨半个数组”。',
+  'quick|bubble':'<b>快排是分治，冒泡是搬运。</b>左边每次递归都把区间劈小一半，右边每轮只保证一个元素归位。数据一多，左边几十步就收工，右边要成百上千步。',
+  'bubble|selection':'<b>交换次数是它们的最大差别。</b>冒泡每发现一次逆序就换一次，交换可能有 O(n²) 次；选择排序每轮只换一次，最多 n-1 次交换，但比较次数一样多。所以“写操作昂贵”的场景选选择排序。',
+  'selection|bubble':'<b>选择排序省的是“交换”，不是“比较”。</b>注意左边每轮只发生一次 swap，右边一路都在换。',
+  'bubble|insertion':'<b>一个是“冒”，一个是“插”。</b>冒泡固定比较相邻两个；插入排序把新元素拎出来，在左边有序区里找位置插进去。数组基本有序时，插入排序几乎不用挪动，接近 O(n)，而冒泡照样老老实实比较 n(n-1)/2 次。',
+  'insertion|bubble':'<b>近乎有序的数据，插入排序会碾压冒泡。</b>看左边：如果元素本来就靠前，while 循环一次都不进；右边却不管有序没序，全都要比一遍。',
+  'merge|quick':'<b>都是分治 O(n log n)，区别在“怎么分”。</b>快排是按基准值分，划分不好会退化成 O(n²)，但是原地排序、常数小；归并是按下标对半劈，划分永远平均，代价是要一块额外空间来合并。要稳定排序就选归并。',
+  'quick|merge':'<b>左边靠“划分”省时间，右边靠“额外空间”保稳定。</b>快排先分区再递归，归并先递归到底再合并——注意两者的顺序正好相反。',
+  'knap|lis':'<b>两套 DP 的“状态”不一样。</b>背包的状态是“前 i 件物品 + 容量 j”，做的是选择；LIS 的状态是“以 i 结尾”，做的是接续。所以背包必须开二维表（容量是维度），LIS 一维就够。',
+  'lis|knap':'<b>一个在“选不选”，一个在“接不接”。</b>看右边背包每个格子要比较两个候选值；左边 LIS 只关心前面有没有比自己小的数。',
+  'kmp|window':'<b>都在扫字符串，目标不同。</b>KMP 是“找模式串出现位置”，靠 next 数组让文本指针永不回退；滑动窗口是“找满足条件的最长子串”，靠左右指针一起右移。一个用预处理换速度，一个用窗口换线性。',
+  'window|kmp':'<b>左边窗口只会往右滑，右边模式指针会沿 next 往回跳。</b>注意 KMP 里 i 从不回退，这是它能做到 O(n+m) 的关键。',
+  'dijkstra|topo':'<b>两者都靠“入度/距离”决定下一个处理谁。</b>Dijkstra 按距离从小到大确定点（贪心最优），拓扑排序按入度为零确定点（依赖顺序）。区别：Dijkstra 关心“多远”，拓扑关心“先后”。',
+  'topo|dijkstra':'<b>一个按“代价”排，一个按“依赖”排。</b>左边完成节点后删边、解锁新节点；右边确定节点后松弛边、缩短距离。',
+  'bit|seg':'<b>树状数组是“轻量版线段树”。</b>BIT 只支持可减的运算（求和、异或），代码十几行、常数极小；线段树什么区间操作都能管（最值、区间加、区间乘），代价是四倍空间和更长的代码。要前缀和就选 BIT。',
+  'seg|bit':'<b>注意两者更新路径的形状。</b>BIT 是 i 往上跳 lowbit，跳几下就到顶；线段树是从叶子沿父节点一路走到根。',
+  'lis|lcs':'<b>一维 vs 二维的典型对比。</b>LIS 只看一个序列，状态是“以 i 结尾”；LCS 要同时扫两个串，状态是“两个前缀”。所以 LCS 必须开表，LIS 能压成一维。',
+  'lcs|lis':'<b>两个串问题几乎都要开二维表。</b>看右边每个格子取上方和左方的较大值，这正是二维 DP 的标志动作。',
+  'hash|kmp':'<b>都为了“快速判等”，路子不同。</b>哈希把子串映射成一个数，比对 O(1) 但有极小概率冲突；KMP 是精确匹配，靠 next 数组跳过无效比较。要确定性就 KMP，要随意拿子串比较就哈希。',
+  'kmp|hash':'<b>左边保证正确但会回退，右边不回退但可能撞车。</b>工程里常见的做法是两者结合：先用哈希粗筛，再用 KMP 或直接比字符确认。',
+  'mono|window':'<b>都在维护“一段连续区间”，维护的东西不同。</b>单调栈维护的是“右边第一个更大”，窗口维护的是“当前合法区间”。栈会弹到比自己小的为止，窗口会收缩到没有重复为止。',
+  'sieve|gcd':'<b>都属于数论里的“预处理”。</b>筛法一次性把素数全标出来，反复用；gcd 是单次 O(log n) 的即时计算。要批量查素数用筛法，要问两个数的公约数用辗转相除。'
+};
+
+/* ---------- 构建分发（主界面与对比模式共用） ---------- */
+function buildAlgo(key,raw){
+  const cfg=ALGOS.find(a=>a.key===key);
+  raw=(raw===undefined||raw===null)?'':String(raw).trim();
+  if(key==='binary'){
+    let nums=cfg.def.slice(),tg=null;
+    if(raw){
+      const sp=raw.split('@');
+      nums=sp[0].split(/[,，\s]+/).map(Number).filter(x=>!isNaN(x));
+      if(sp[1]!==undefined)tg=Number(sp[1].trim());
+    }
+    return cfg.build(nums.length?nums:cfg.def,tg);
+  }
+  if(key==='bfs'||key==='dfs') return cfg.build(STATE[key]||{});
+  if(['bubble','selection','insertion','quick','merge','lis','st','mono','bit','seg'].includes(key)){
+    const nums=raw?raw.split(/[,，\s]+/).map(Number).filter(x=>!isNaN(x)):cfg.def.slice();
+    return cfg.build(nums.length?nums:cfg.def);
+  }
+  if(['kmp','lcs','hash','window','knap'].includes(key)) return cfg.build(raw);
+  return cfg.build();
+}
+
+/* ---------- 反例按钮 ---------- */
+let showingBad=false;
+function updateBad(){
+  const b=BAD[activeKey];
+  $('badBtn').disabled=!b;
+  $('badNote').textContent=b?('反例：'+b.tip):(activeKey?BADFIXED:'');
+  const inter=algo&&algo.interactive;
+  if(inter==='maze')$('badNote').textContent+=' ｜ 点格子改终点，Shift+点改起点';
+  else if(inter==='bars')$('badNote').textContent+=' ｜ 点柱子数值 +1，Shift+点 -1';
+}
+$('badBtn').onclick=()=>{
+  const b=BAD[activeKey];
+  if(!b)return;
+  stop();
+  const cfg=ALGOS.find(a=>a.key===activeKey);
+  load(activeKey,b.input);
+  showingBad=true;
+  $('badNote').textContent='⚠ 反例：'+b.tip;
+};
+
+/* ---------- 画布交互（改数值 / 改起终点） ---------- */
+elStage.addEventListener('click',e=>{
+  if(!algo)return;
+  const barEl=e.target.closest('[data-bar]');
+  const cellEl=e.target.closest('[data-r]');
+  if(barEl&&algo.interactive==='bars'){
+    const i=Number(barEl.dataset.bar);
+    const f=algo.frames[Math.max(0,cur)];
+    const arr=(f&&f.data&&f.data.arr)?f.data.arr.slice():[];
+    if(!arr.length)return;
+    arr[i]=e.shiftKey?Math.max(1,arr[i]-1):(arr[i]>=99?1:arr[i]+1);
+    stop();
+    load(activeKey,arr.join(','));
+    return;
+  }
+  if(cellEl&&algo.interactive==='maze'){
+    const r=Number(cellEl.dataset.r),c=Number(cellEl.dataset.c);
+    const f=algo.frames[Math.max(0,cur)];
+    if(!f||!f.data||!f.data.g)return;
+    if(f.data.g[r][c]===1)return;   // 墙不能选
+    STATE[activeKey]=STATE[activeKey]||{};
+    if(e.shiftKey)STATE[activeKey].start=[r,c];
+    else STATE[activeKey].end=[r,c];
+    stop();
+    load(activeKey);
+  }
+});
+
+/* ---------- 小测 ---------- */
+let quizMode=false, shownQuiz={};
+function maybeQuiz(f){
+  const box=$('quizBox');
+  const qs=QUIZ[activeKey]||[];
+  let hit=null;
+  for(const q of qs){
+    if(q.line===f.line&&!shownQuiz[q.line]){hit=q;break;}
+  }
+  if(!quizMode||!hit){box.style.display='none';$('why').style.display='block';return;}
+  box.style.display='block';
+  currentQuiz=hit;
+  $('quizQ').textContent=hit.q;
+  $('quizInput').value='';
+  $('quizFb').textContent='';
+  $('why').style.display='none';   // 先想再看
+  $('quizBox').dataset.line=hit.line;
+}
+let currentQuiz=null;
+function quizJudge(userText){
+  const u=(userText||'').toLowerCase().replace(/[\s，,。.、]/g,'');
+  if(!u)return false;
+  return currentQuiz.k.some(k=>u.includes(String(k).toLowerCase().replace(/[\s]/g,'')));
+}
+$('quizSubmit').onclick=()=>{
+  if(!currentQuiz)return;
+  const ok=quizJudge($('quizInput').value);
+  $('quizFb').textContent=ok?'✓ 对了！':'✗ 再想想，或者点【看答案】';
+  $('quizFb').style.color=ok?'var(--green)':'var(--red)';
+  if(ok){shownQuiz[currentQuiz.line]=1;$('why').style.display='block';}
+};
+$('quizReveal').onclick=()=>{
+  if(!currentQuiz)return;
+  shownQuiz[currentQuiz.line]=1;
+  $('why').style.display='block';
+  $('quizFb').textContent='答案就是这个框里的这句话 →';
+  $('quizFb').style.color='var(--yellow)';
+};
+$('quizToggle').onchange=e=>{
+  quizMode=e.target.checked;
+  if(quizMode&&algo&&cur>=0)maybeQuiz(algo.frames[cur]);
+  else{$('quizBox').style.display='none';$('why').style.display='block';}
+};
+
+/* ---------- 对比模式 ---------- */
+let cmp=null, cmpTimer=null;
+function cmpMake(key){
+  const built=buildAlgo(key,'');
+  const d=DOC[key]||{principle:'',notes:[]};
+  built.notes=d.notes||[];
+  built.principle=d.principle||'';
+  return built;
+}
+function cmpPaint(){
+  if(!cmp)return;
+  ['a','b'].forEach(side=>{
+    const p=cmp[side];
+    const i=Math.min(p.i,p.frames.length-1);
+    const f=p.frames[Math.max(0,i)];
+    $('cmpName'+side.toUpperCase()).textContent=p.name+'　第 '+Math.max(0,i+1)+' / '+p.frames.length+' 步';
+    if(!f)return;
+    const r=stageHTML(f);
+    $('cmpStage'+side.toUpperCase()).innerHTML=r.html;
+    $('cmpMsg'+side.toUpperCase()).textContent=f.msg;
+    $('cmpWhy'+side.toUpperCase()).textContent=p.notes[f.line]||'';
+  });
+  $('cmpProg').textContent='A 第 '+Math.max(0,cmp.a.i+1)+' 步 ｜ B 第 '+Math.max(0,cmp.b.i+1)+' 步';
+}
+function cmpStep(n){
+  if(!cmp)return;
+  n=n||1;
+  ['a','b'].forEach(side=>{
+    const p=cmp[side];
+    p.i=Math.min(p.i+n,p.frames.length-1);
+  });
+  cmpPaint();
+}
+function cmpReset(){
+  if(!cmp)return;
+  cmp.a.i=-1;cmp.b.i=-1;cmpPaint();
+}
+function openCmp(){
+  const opts=ALGOS.map(a=>`<option value="${a.key}">${a.name}</option>`).join('');
+  $('cmpA').innerHTML=opts;$('cmpB').innerHTML=opts;
+  $('cmpA').value=activeKey;
+  // 左右默认：当前算法 / 一个天然对照
+  const pairs={bfs:'dfs',dfs:'bfs',bubble:'quick',quick:'bubble',merge:'quick',insertion:'selection',
+    selection:'insertion',lcs:'lis',lis:'lcs',dijkstra:'topo',topo:'dijkstra',knap:'lis',heap:'bubble'};
+  $('cmpB').value=pairs[activeKey]||'bubble';
+  cmpOpenLoad();
+  $('cmpOverlay').classList.add('on');
+}
+function cmpOpenLoad(){
+  const ka=$('cmpA').value, kb=$('cmpB').value;
+  const A=cmpMake(ka), B=cmpMake(kb);
+  cmp={
+    a:{key:ka,name:ALGOS.find(x=>x.key===ka).name,frames:A.frames,notes:A.notes,i:-1},
+    b:{key:kb,name:ALGOS.find(x=>x.key===kb).name,frames:B.frames,notes:B.notes,i:-1}
+  };
+  renderDiff();
+  cmpPaint();
+}
+
+function renderDiff(){
+  if(!cmp)return;
+  const ka=cmp.a.key,kb=cmp.b.key;
+  const A=INFO[ka]||{},B=INFO[kb]||{};
+  const na=cmp.a.name,nb=cmp.b.name;
+  const note=PAIRNOTE[ka+'|'+kb]||
+    `同样是<b>${A.cat||''}</b>这一类问题，但两者的做法完全不同：<b>${na}</b>靠的是「${A.struct||''}」，<b>${nb}</b>靠的是「${B.struct||''}」。一个 ${A.time||''}，一个 ${B.time||''}。`;
+  const row=(k,x,y)=>`<tr><th>${k}</th><td><b>${na}</b>：${x||'-'}</td><td><b>${nb}</b>：${y||'-'}</td></tr>`;
+  const tips={
+    'bfs|dfs':'先只看左边跑到终点，记住步数；再看右边跑完用了多少步。同样一张迷宫，两条路径会明显不同。',
+    'dfs|bfs':'注意左边已访问的格子常连成一条细长的“蛇”，右边是一圈圈同心形状。',
+    'bubble|quick':'数一下两边总共发生多少次交换：快排的交换是“跨半个数组”，冒泡永远是“挪一格”。',
+    'bubble|selection':'盯着交换的次数：右边每轮只换一次，左边一发现逆序就换。'
+  };
+  $('cmpDiff').innerHTML=`<h4>差异解读：${na} vs ${nb}</h4>
+    <div class="lead">${note}</div>
+    <table class="diff">
+      ${row('类别',A.cat,B.cat)}
+      ${row('核心结构',A.struct,B.struct)}
+      ${row('时间复杂度',A.time,B.time)}
+      ${row('空间',A.space,B.space)}
+      ${row('典型用途',A.use,B.use)}
+    </table>
+    <div class="tip">观看提示：${tips[ka+'|'+kb]||'把速度调到最慢，盯住高亮的元素——它每步移动的范围，就是两种算法最本质的差别。'}</div>`;
+}
+$('cmpBtn').onclick=openCmp;
+$('cmpClose').onclick=()=>{if(cmpTimer){clearInterval(cmpTimer);cmpTimer=null;} $('cmpOverlay').classList.remove('on');cmp=null;};
+$('cmpA').onchange=cmpOpenLoad;$('cmpB').onchange=cmpOpenLoad;
+$('cmpSwap').onclick=()=>{const t=$('cmpA').value;$('cmpA').value=$('cmpB').value;$('cmpB').value=t;cmpOpenLoad();};
+$('cmpStep').onclick=()=>cmpStep(1);
+$('cmpPrev').onclick=()=>cmpStep(-1);
+$('cmpReset').onclick=cmpReset;
+$('cmpPlay').onclick=()=>{
+  if(cmpTimer){clearInterval(cmpTimer);cmpTimer=null;$('cmpPlay').textContent='▶ 播放';return;}
+  $('cmpPlay').textContent='⏸ 暂停';
+  cmpTimer=setInterval(()=>{
+    if(!cmp){clearInterval(cmpTimer);cmpTimer=null;return;}
+    if(cmp.a.i>=cmp.a.frames.length-1&&cmp.b.i>=cmp.b.frames.length-1){
+      clearInterval(cmpTimer);cmpTimer=null;$('cmpPlay').textContent='▶ 播放';return;
+    }
+    cmpStep(1);
+  },Number($('speed').value));
+};
+
+/* ---------- 渲染 ---------- */
+function renderCode(line){
+  elCode.innerHTML=algo.code.map((t,i)=>
+    `<div class="cl${i===line?' cur':''}"><span class="no">${i+1}</span><span>${t.replace(/</g,'&lt;')}</span></div>`).join('');
+  $('lineBadge').textContent='第 '+(line+1)+' 行';
+}
+
+function stageHTML(f){
+  const d=f.data; let html='', badge='array';
+  if(f.view==='bars'){
+    const max=Math.max(...d.arr,1);
+    html='<div class="bars">'+d.arr.map((v,i)=>{
+      let cls='bar';
+      if(d.act&&d.act.includes(i))cls+=' active';
+      if(d.hit===i)cls+=' active';
+      if(d.doneFrom!==undefined&&d.doneFrom>0&&i>=d.doneFrom)cls+=' done';
+      const h=Math.max(14,(v/max)*170);
+      return `<div class="${cls}" data-bar="${i}"><b>${v}</b><i style="height:${h}px"></i><small>${d.sub?d.sub[i]:''}</small></div>`;
+    }).join('')+'</div>';
+    badge=d.subLabel||'array';
+  } else if(f.view==='grid'){
+    const N=d.g.length,cs=d.cellSize||20;
+    html=`<div class="maze" style="grid-template-columns:repeat(${N},${cs}px)">`;
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+      if(d.cells==='queen'){
+        html+=`<div class="cell${d.vis[r][c]?' queen':''}" style="width:${cs}px;height:${cs}px"></div>`;
+        continue;
+      }
+      let cls='cell';
+      if(d.g[r][c]===1)cls+=' wall'; else if(d.vis[r][c])cls+=' visited';
+      if(d.cur&&d.cur[0]===r&&d.cur[1]===c)cls+=' cur';
+      if(d.start&&d.start[0]===r&&d.start[1]===c)cls+=' start';
+      if(d.end&&d.end[0]===r&&d.end[1]===c)cls+=' end';
+      html+=`<div class="${cls}" data-r="${r}" data-c="${c}" style="width:${cs}px;height:${cs}px"></div>`;
+    }
+    html+='</div>';
+    badge='grid '+N+'×'+N;
+  } else if(f.view==='table'){
+    const n=d.n,C=d.C;
+    html='<table class="dpt"><tr>';
+    if(d.head==='str'){
+      html+=`<th>${d.rowHead}\\${d.colHead}</th>`;
+      for(let j=1;j<=C;j++)html+=`<th>${d.colHead[j-1]}</th>`;
+    } else {
+      html+='<th>i\\j</th>';
+      for(let j=0;j<=C;j++)html+=`<th>${j}</th>`;
+    }
+    html+='</tr>';
+    for(let i=0;i<=n;i++){
+      html+=`<tr><th>${d.head==='str'?(i===0?'∅':d.rowHead[i-1]):i}</th>`;
+      for(let j=0;j<=C;j++){
+        const hot=(d.hi===i&&d.hj===j);
+        const filled=(i>0||j===0)&&(!d.tri||j<=i);
+        html+=`<td class="${hot?'hot':(filled?'filled':'')}">${d.dp[i][j]}</td>`;
+      }
+      html+='</tr>';
+    }
+    html+='</table>';
+    badge='dp[][]';
+  } else if(f.view==='str'){
+    const S=d.s.split(''),P=(d.pat||'').split('');
+    const inWin=k=>d.win&&k>=d.win[0]&&k<=d.win[1];
+    html=`<div class="strwrap">
+      <div class="strlabel">文本 text（i = ${d.i}）</div>
+      <div class="strline">${S.map((ch,k)=>{
+        let color='';
+        if(k===d.i)color='#ff6b6b';
+        else if(inWin(k))color='#35d07f';
+        return `<span style="${color?'color:'+color:''}">${ch}</span>`;
+      }).join('')}</div>
+      <div class="ptr">${Array.from({length:S.length},(_,k)=>k===d.i?'↑':' ').join('')}</div>
+      ${P.length?`<div class="strlabel">模式 pattern（j = ${d.j}）</div>
+      <div class="strline">${P.map((ch,k)=>k===d.j?`<span style="color:#ffcc4d">${ch}</span>`:ch).join('')}</div>
+      <div class="ptr">${Array.from({length:P.length},(_,k)=>k===d.j?'↑':' ').join('')}</div>`:''}
+      ${d.next&&d.next.length?`<div class="strlabel">next = [${d.next.join(', ')}]</div>`:''}
+    </div>`;
+    badge='string';
+  } else if(f.view==='chips'){
+    html='<div class="chips">'+d.items.map(it=>
+      `<div class="chip ${it.state}"><b>${it.label}</b><span>${it.value}</span></div>`).join('')+'</div>';
+    badge='nodes';
+  }
+  return {html,badge};
+}
+
+function renderStage(f){
+  const r=stageHTML(f);
+  elStage.innerHTML=r.html;
+  $('viewBadge').textContent=r.badge;
+}
+
+function renderVars(v){
+  elVars.innerHTML=Object.entries(v||{}).map(([k,val])=>
+    `<div class="varrow"><span>${k}</span><span>${val}</span></div>`).join('')
+    ||'<div class="varrow"><span>—</span><span>—</span></div>';
+}
+
+function pushLog(i){
+  const start=Math.max(0,i-13);
+  elLog.innerHTML=algo.frames.slice(start,i+1).map((f,k)=>
+    `<div>[${String(start+k+1).padStart(2,'0')}] ${f.msg}</div>`).join('');
+  elLog.scrollTop=elLog.scrollHeight;
+}
+
+function show(index){
+  cur=Math.max(-1,Math.min(index,algo.frames.length-1));
+  $('scrub').max=Math.max(0,algo.frames.length-1);
+  $('scrub').value=Math.max(0,cur);
+  if(cur<0){
+    const f0=algo.frames[0];
+    elStage.innerHTML=f0?stageHTML(f0).html:'';
+    elStage.style.opacity='.5';
+    elStage.style.filter='saturate(.55)';
+    elMsg.textContent='点【单步执行】开始，左边代码一行行走，右边数据跟着变';
+    $('why').style.display='none';
+    $('quizBox').style.display='none';
+    elVars.innerHTML='';elLog.innerHTML='';
+    elCode.innerHTML=algo.code.map((t,i)=>
+      `<div class="cl"><span class="no">${i+1}</span><span>${t.replace(/</g,'&lt;')}</span></div>`).join('');
+    elProg.textContent='0 / '+algo.frames.length;
+    return;
+  }
+  const f=algo.frames[cur];
+  elStage.style.opacity='1';elStage.style.filter='none';
+  renderCode(f.line);renderStage(f);
+  elMsg.textContent=f.msg;renderVars(f.vars);pushLog(cur);
+  const why=(algo.notes&&algo.notes[f.line])||'';
+  $('why').textContent=why;
+  $('why').style.display=why?'block':'none';
+  maybeQuiz(f);
+  elProg.textContent=(cur+1)+' / '+algo.frames.length;
+}
+
+/* ---------- 控制 ---------- */
+function stop(){if(timer){clearInterval(timer);timer=null;} const b=$('play'); if(b)b.textContent='▶ 自动播放';}
+const STATE={};   // 交互状态：迷宫起终点、二分 target 等
+
+function load(key,override){
+  activeKey=key;stop();
+  const cfg=ALGOS.find(a=>a.key===key);
+  $('codeName').textContent=cfg.name+' · 源码';
+  if(override!==undefined)$('userInput').value=override;
+  const raw=$('userInput').value.trim();
+  let built;
+  try{
+    if(key==='binary'){
+      let nums=cfg.def.slice(),tg=null;
+      if(raw){
+        const sp=raw.split('@');
+        nums=sp[0].split(/[,，\s]+/).map(Number).filter(x=>!isNaN(x));
+        if(sp[1]!==undefined)tg=Number(sp[1].trim());
+      }
+      built=cfg.build(nums.length?nums:cfg.def,tg);
+    } else if(key==='bfs'||key==='dfs'){
+      built=cfg.build(STATE[key]||{});
+    } else if(['bubble','selection','insertion','quick','merge','lis','st','mono','bit','seg'].includes(key)){
+      const nums=raw?raw.split(/[,，\s]+/).map(Number).filter(x=>!isNaN(x)):cfg.def.slice();
+      built=cfg.build(nums.length?nums:cfg.def);
+    } else if(['kmp','lcs','hash','window','knap'].includes(key)){
+      built=cfg.build(raw);
+    } else {
+      built=cfg.build();
+    }
+  }catch(e){ built=cfg.build(cfg.def); }
+  const d=DOC[key]||{principle:'',notes:[]};
+  const hint=(built&&built.hint)?built.hint:'数字逗号分隔，如 5,2,9,1,7,3';
+  $('hint').textContent='输入格式：'+hint;
+  $('userInput').placeholder=hint;
+  algo=built;
+  algo.key=key;
+  algo.principle=d.principle||'';
+  algo.notes=d.notes||[];
+  algo.interactive=(key==='bfs'||key==='dfs')?'maze':(['bubble','selection','insertion','quick','merge','lis','st','mono'].includes(key)?'bars':'');
+  $('principle').innerHTML=algo.principle||'';
+  shownQuiz={};
+  show(-1);
+  updateBad();
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.k===key));
+}
+$('step').onclick=()=>{stop();show(cur+1);};
+$('prev').onclick=()=>{stop();show(cur-1);};
+$('play').onclick=()=>{
+  if(timer){stop();return;}
+  if(cur>=algo.frames.length-1)show(-1);
+  $('play').textContent='⏸ 暂停';
+  timer=setInterval(()=>{
+    if(cur>=algo.frames.length-1){stop();return;}
+    show(cur+1);
+  },Number($('speed').value));
+};
+$('reset').onclick=()=>{stop();show(-1);};
+$('speed').oninput=()=>{if(timer){stop();$('play').click();}};
+$('load').onclick=()=>load(activeKey);
+$('scrub').oninput=e=>{stop();show(Number(e.target.value));};
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.key===' '||e.key==='ArrowRight'){e.preventDefault();stop();show(cur+1);}
+  if(e.key==='ArrowLeft'){e.preventDefault();stop();show(cur-1);}
+});
+
+/* ---------- 搜索 ---------- */
+function renderTabs(kw){
+  const q=(kw||'').trim().toLowerCase();
+  const list=ALGOS.filter(a=>!q||a.name.toLowerCase().includes(q)||a.tags.toLowerCase().includes(q)||a.key.includes(q));
+  $('cnt').textContent=list.length?`共 ${list.length} 个算法`:'没匹配到，换个词试试';
+  $('tabs').innerHTML=list.map(a=>
+    `<button class="tab${a.key===activeKey?' on':''}" data-k="${a.key}">${a.name}</button>`).join('')
+    ||'<div class="empty">没有找到相关算法</div>';
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.onclick=()=>{$('userInput').value='';load(t.dataset.k);};
+  });
+}
+$('search').oninput=e=>renderTabs(e.target.value);
+renderTabs('');
+load('bubble');
+</script>
+<script>
+if(window.self!==window.top){var bl=document.getElementById('backLink');if(bl)bl.style.display='none';}
+</script>
+</body>
+</html>

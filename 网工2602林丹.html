@@ -4178,6 +4178,7 @@
         <a class="nav-link" href="#workbench">学习目录</a>
         <a class="nav-link" href="#knowledge">知识导航</a>
         <a class="nav-link" href="#algo-game">算法闯关</a>
+        <a class="nav-link" href="#algo-live">算法动画</a>
         <a class="nav-link" href="#search">搜索</a>
         <a class="nav-link" href="#contact">联系</a>
       </nav>
@@ -4676,6 +4677,57 @@
 
         <!-- 撒花动画容器 -->
         <div id="confettiWrap" hidden style="position:fixed;inset:0;pointer-events:none;z-index:99;"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         板块：算法执行动画（可视化 debug 工具，独立页面内嵌）
+         ======================================================== -->
+    <style>
+      .algo-live-wrap{margin-top:26px;border-radius:18px;overflow:hidden;
+        border:1px solid rgba(15,23,42,.12);background:#0f1117;
+        box-shadow:0 18px 50px -28px rgba(15,23,42,.55);}
+      .algo-live-frame{display:block;width:100%;height:min(86vh,900px);border:0;background:#0f1117;}
+      .algo-live-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+        padding:10px 14px;background:rgba(15,17,23,.96);border-bottom:1px solid rgba(255,255,255,.07);}
+      .algo-live-bar .tag{font:600 11px/1 var(--font-mono,monospace);letter-spacing:.12em;
+        color:#8b93ab;margin-right:auto;text-transform:uppercase;}
+      .algo-live-bar a,.algo-live-bar button{font-size:12.5px;padding:7px 13px;border-radius:999px;
+        border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#e6e9f2;
+        text-decoration:none;cursor:pointer;transition:.18s;}
+      .algo-live-bar a:hover,.algo-live-bar button:hover{border-color:#5b93ff;color:#9dc0ff;}
+      .algo-live-tips{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px;}
+      .algo-live-tips div{padding:13px 15px;border-radius:14px;background:rgba(255,255,255,.72);
+        border:1px solid rgba(15,23,42,.08);font-size:13px;line-height:1.7;}
+      .algo-live-tips b{display:block;font-size:12px;letter-spacing:.1em;color:#4d8dff;margin-bottom:4px;}
+      @media(max-width:820px){
+        .algo-live-frame{height:76vh;}
+        .algo-live-tips{grid-template-columns:1fr;}
+      }
+    </style>
+    <section class="section" id="algo-live" aria-labelledby="algo-live-title">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div>
+            <p class="eyebrow">DEBUG / 可视化</p>
+            <h2 id="algo-live-title">算法执行动画 · 可视化调试器</h2>
+          </div>
+          <p class="section-lead">29 个算法单步演示：左边代码逐行高亮，右边数据同步变化，跟着看就能明白“为什么这么动”。</p>
+        </div>
+        <div class="algo-live-wrap">
+          <div class="algo-live-bar">
+            <span class="tag">Local Sandbox</span>
+            <button type="button" onclick="document.getElementById('algoFrame').contentWindow.location.reload()">↻ 重置</button>
+            <a href="algo-debugger.html" target="_blank" rel="noopener">全屏打开 ↗</a>
+          </div>
+          <iframe id="algoFrame" class="algo-live-frame" src="algo-debugger.html"
+            title="算法执行动画可视化调试器" loading="lazy"></iframe>
+        </div>
+        <div class="algo-live-tips reveal">
+          <div><b>SINGLE STEP</b>点「单步执行」或按空格键，一次只看一行代码。</div>
+          <div><b>WHY</b>每一步都有一句“为什么这么做”，卡住时先读它。</div>
+          <div><b>COMPARE</b>切到对比模式，两个算法共用一条时间轴，差异一眼看清。</div>
+        </div>
       </div>
     </section>
 

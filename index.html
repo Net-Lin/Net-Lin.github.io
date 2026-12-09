@@ -4194,9 +4194,9 @@
         <div class="hero-grid">
           <div class="hero-copy reveal">
             <p class="hero-eyebrow">林丹 · 湖南工业大学 网络工程 · 大一新生</p>
-            <h1 id="hero-title">以工程思维，<span>连接算法、硬件与交互。</span></h1>
+            <h1 id="hero-title">网络工程专业，<span>正在学习算法、硬件与交互。</span></h1>
             <p class="hero-lead">
-              我是林丹，网络工程专业大一新生。从 C/C++ 算法训练入门，陆续接触嵌入式 MCU 与前端原型开发，注重从问题定义、底层实现到交互验证的完整链路。
+              我是林丹，网络工程专业大一新生。嵌入式是靠兴趣自学、刚刚入门；C/C++ 算法（DP、贪心、二分）学过但还不熟练，数据结构还没系统学；前端主要会 HTML。下面展示的是我目前边学边做的记录，很多还在补。
             </p>
             <div class="hero-actions">
               <a class="btn btn-primary" href="#works">
@@ -4209,16 +4209,14 @@
               </a>
             </div>
             <ul class="tech-tags" aria-label="技术栈与方向">
-              <li>C / C++</li>
-              <li>数据结构与算法</li>
-              <li>Renesas RA4M2</li>
-              <li>Cortex-M33</li>
-              <li>12bit ADC</li>
-              <li>IIR 低通滤波</li>
-              <li>有限状态机</li>
-              <li>SSD1306 OLED</li>
-              <li>HTML / CSS / JS</li>
-              <li>响应式设计</li>
+              <li>C / C++（入门）</li>
+              <li>DP / 贪心 / 二分（学过不熟）</li>
+              <li>数据结构（未系统学）</li>
+              <li>RA4M2（接触）</li>
+              <li>ADC / IIR（了解思路）</li>
+              <li>状态机（了解概念）</li>
+              <li>OLED（做过显示）</li>
+              <li>HTML（会）/ CSS·JS（在学）</li>
             </ul>
           </div>
 
@@ -4227,9 +4225,10 @@
               <div class="console-top">
                 <span class="console-dots"><span></span><span></span><span></span></span>
                 <span class="console-title">PROFILE / SYSTEM MAP</span>
-                <span class="console-state">ACTIVE</span>
+                <span class="console-state" style="color:#fbbf24">LEARNING · 在学</span>
               </div>
               <div class="console-canvas" id="starMap">
+                <div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(251,191,36,.42);border-radius:999px;background:rgba(38,26,8,.82);color:#fcd34d;font-size:10px;letter-spacing:.04em;white-space:nowrap;backdrop-filter:blur(6px)"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>图中均为在学方向 · 目前尚未掌握</div>
                 <div class="starfield" id="starfield"></div>
                 <div class="orbit orbit--outer"></div>
                 <div class="orbit orbit--inner"></div>
@@ -4237,7 +4236,7 @@
                 <div class="console-core">
                   <span class="console-core-inner">
                     <strong>林丹</strong>
-                    <span>NET.ENG FRESHMAN</span>
+                    <span>NET.ENG FRESHMAN · 在学中</span>
                   </span>
                 </div>
                 <div class="star-map" id="starMapNodes"></div>
@@ -4272,19 +4271,19 @@
           <div class="overview-head">
             <div>
               <p class="eyebrow">PROFILE / 经历概览</p>
-              <h2>从算法训练，到硬件实现与交互验证。</h2>
+              <h2>从算法入门，到跟着做硬件联调，再到交互页面。</h2>
             </div>
-            <p>以竞赛训练打磨算法基础，以嵌入式项目理解真实约束，再以原生前端原型验证交互表达。</p>
+            <p>算法还在入门，嵌入式靠团队带着接触，前端自己多练一点——都是边学边做的记录，不把在学的东西说成已掌握。</p>
           </div>
           <div class="profile-cards">
-            <article class="mini-card mini-card--link" data-detail="algo" tabindex="0" role="button" aria-label="进入算法竞赛训练详情">
+            <article class="mini-card mini-card--link" data-detail="algo" tabindex="0" role="button" aria-label="进入算法入门详情">
               <div class="mini-card-top">
                 <span class="mini-icon"><i class="fa-solid fa-code" aria-hidden="true"></i></span>
                 <span class="mini-index">01 / CP</span>
               </div>
-              <h3>算法竞赛训练</h3>
+              <h3>算法（入门中）</h3>
               <p class="mini-kicker">COMPETITIVE PROGRAMMING</p>
-              <p>围绕数据结构、动态规划、二分、贪心等专题进行系统训练，重视复杂度分析、边界验证与代码可读性。</p>
+              <p>DP、贪心、二分都学过但还不熟练，数据结构还没系统学；复杂度分析和边界验证接触过，还在练。</p>
               <span class="mini-card-cta"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>查看方向详情</span>
             </article>
             <article class="mini-card mini-card--link" data-detail="mcu" tabindex="0" role="button" aria-label="进入嵌入式系统实践详情">
@@ -4294,7 +4293,7 @@
               </div>
               <h3>嵌入式系统实践</h3>
               <p class="mini-kicker">EMBEDDED SYSTEMS</p>
-              <p>围绕 Renesas RA4M2 完成 ADC 采样、IIR 滤波、环境光校准、回差消抖状态机与 SSD1306 OLED 显示链路的实现与联调。</p>
+              <p>在团队项目里接触 Renesas RA4M2，了解 ADC 采样、IIR 滤波、环境光校准、回差状态机与 OLED 显示这条链路；采样、滤波、状态判断和烧录由队友实现，我做接线配合与展示页。</p>
               <span class="mini-card-cta"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>查看方向详情</span>
             </article>
             <article class="mini-card mini-card--link" data-detail="web" tabindex="0" role="button" aria-label="进入前端原型开发详情">
@@ -4304,7 +4303,7 @@
               </div>
               <h3>前端原型开发</h3>
               <p class="mini-kicker">FRONTEND PROTOTYPING</p>
-              <p>使用原生 HTML、CSS 与 JavaScript 构建响应式交互界面，关注信息层级、可访问性与动效节制。</p>
+              <p>目前主要会用 HTML 做展示页；复杂样式和交互借助工具生成后我再理解着改，CSS / JS 还在学。</p>
               <span class="mini-card-cta"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>查看方向详情</span>
             </article>
           </div>
@@ -4322,14 +4321,14 @@
             <p class="eyebrow">RESUME / 简历</p>
             <h2 id="resume-title">个人简历</h2>
           </div>
-          <p class="section-lead">学习经历、专业技能、项目实践与竞赛收获的汇总，可作为面试与实验室招新的自我介绍参考。</p>
+          <p class="section-lead">学习经历、在学方向、项目实践与竞赛参与的汇总；技能项均标注掌握程度，按实际水平填写。</p>
         </div>
 
         <div class="glass-card resume-card reveal">
           <div class="resume-head">
             <div>
               <div class="resume-name">林丹</div>
-              <div class="resume-meta">湖南工业大学 · 计算机与人工智能学院 · 网络工程专业（在读）<br>方向：C/C++ 算法、嵌入式开发、前端原型</div>
+              <div class="resume-meta">湖南工业大学 · 计算机与人工智能学院 · 网络工程专业（在读）<br>方向：C/C++ 算法（入门）、嵌入式（在学）、前端（HTML）</div>
             </div>
             <div class="resume-contact">
               <span><i class="fa-regular fa-envelope" aria-hidden="true"></i> 邮箱：2328638893@qq.com</span>
@@ -4345,13 +4344,13 @@
                   <span class="resume-item-title">湖南工业大学 · 网络工程专业</span>
                   <span class="resume-item-time">在读</span>
                 </div>
-                <p>主修计算机基础、C/C++ 程序设计、数据结构与算法；课余持续练习嵌入式开发与网页原型制作。</p>
+                <p>主修计算机基础、C/C++ 程序设计、数据结构与算法；课余靠兴趣自学嵌入式、练习网页展示页，很多还在补。</p>
               </div>
             </div>
           </div>
 
           <div class="resume-section">
-            <h4>专业技能</h4>
+            <h4>专业技能（按实际掌握程度）</h4>
             <ul class="tech-tags">
               <li>C / C++</li>
               <li>数据结构与算法</li>
@@ -4396,7 +4395,7 @@
           </div>
 
           <div class="resume-section">
-            <h4>自我评价与个人优势</h4>
+            <h4>自我评价（如实写）</h4>
             <ul class="resume-list">
               <li><strong>嵌入式动手能力（入门）：</strong>网络工程专业，嵌入式靠兴趣自学。在团队项目里做过展示网页与部分接线；自己做过小车的 OLED 显示和 AI 对话接入。底层采样、滤波、烧录由队友完成，我还在学。</li>
               <li><strong>前端配套能力：</strong>会用 HTML 做项目展示网页，复杂样式和交互借助工具生成后在理解基础上修改；CSS / JS 还在系统学。</li>
@@ -4418,7 +4417,7 @@
             <p class="eyebrow">SELECTED WORK / 01</p>
             <h2 id="works-title">项目作品展示</h2>
           </div>
-          <p class="section-lead">以真实约束为起点，将感知、判断与反馈组织成可验证的完整链路。</p>
+          <p class="section-lead">以下是我参与或自己动手做过的记录，功能与分工都按实际进度标注，未完成的写清楚是规划。</p>
         </div>
 
         <article class="project-card glass-card reveal" aria-labelledby="radar-project-title">
@@ -4503,7 +4502,7 @@
               </section>
               <section class="copy-block">
                 <h4>技术栈</h4>
-                <p>Renesas RA4M2（Cortex-M33）、C 语言嵌入式开发、12bit ADC 信号采集、IIR 低通滤波、有限状态机、SSD1306 OLED 驱动。</p>
+                <p>项目用到 Renesas RA4M2（Cortex-M33）、12bit ADC、IIR 低通滤波、有限状态机、SSD1306 OLED；这些由团队实现，我负责展示页与部分接线配合。</p>
               </section>
               <section class="copy-block">
                 <h4>核心亮点</h4>
@@ -4774,7 +4773,7 @@
           <div class="contact-copy">
             <p class="eyebrow">CONTACT / 04</p>
             <h2 id="contact-title">保持交流，持续迭代。</h2>
-            <p>我是林丹，欢迎围绕 C/C++ 算法训练、嵌入式实现与前端交互原型进行交流。</p>
+            <p>我是林丹，网络工程专业、嵌入式自学入门。欢迎围绕算法入门、嵌入式基础与前端展示交流，也欢迎指出我还没学好的地方。</p>
           </div>
           <div class="contact-links">
             <a class="contact-link" href="https://github.com/Net-Lin" target="_blank" rel="noopener">
@@ -6682,7 +6681,7 @@
           title: '算法竞赛训练',
           badge: '持续训练中',
           badgeIcon: 'fa-code',
-          intro: '我是林丹，网络工程专业大一新生，主攻 C/C++ 算法基础。围绕数据结构、动态规划、二分、贪心、双指针等专题系统刷题，训练重点是复杂度分析、边界验证与代码可读性；错题会回头定位循环边界、下标与状态转移式上的问题。',
+          intro: '我是林丹，网络工程专业大一新生，C/C++ 算法还在入门。DP、贪心、二分都学过但还不熟练，数据结构还没系统学；复杂度分析和边界验证只是接触过，还在练。错题主要回头定位循环边界、下标这些问题。',
           branches: [
             { icon: 'fa-keyboard', branch: '基础语法与 STL', nodes: [
               ['变量与数据类型', '类型选择、溢出与初始化', '选对 int / long long / double 等类型，注意取值范围与溢出，变量要先初始化再使用。', 'C++ 数据类型 溢出 教程'],
@@ -7110,15 +7109,15 @@
 
       /* ---------- 首页动态星系星图 ---------- */
       const STAR_NODES = [
-        { label: '算法竞赛', icon: 'fa-code', ring: 'main', angle: -35, radius: 42, detail: 'algo', dur: 6.2 },
-        { label: '嵌入式', icon: 'fa-microchip', ring: 'main', angle: 185, radius: 42, detail: 'mcu', dur: 7 },
-        { label: '前端原型', icon: 'fa-window-restore', ring: 'main', angle: 325, radius: 42, detail: 'web', dur: 6.6 },
+        { label: '算法·在学', icon: 'fa-code', ring: 'main', angle: -35, radius: 42, detail: 'algo', dur: 6.2 },
+        { label: '嵌入式·在学', icon: 'fa-microchip', ring: 'main', angle: 185, radius: 42, detail: 'mcu', dur: 7 },
+        { label: '前端·在学', icon: 'fa-window-restore', ring: 'main', angle: 325, radius: 42, detail: 'web', dur: 6.6 },
         { label: 'C / C++', icon: 'fa-terminal', ring: 'moon', angle: 270, radius: 30, scroll: '#workbench', dur: 5.4 },
-        { label: '数据结构', icon: 'fa-layer-group', ring: 'moon', angle: 205, radius: 30, scroll: '#knowledge', dur: 5.9 },
-        { label: 'RA4M2', icon: 'fa-microchip', ring: 'moon', angle: 160, radius: 30, detail: 'mcu', dur: 6.1 },
-        { label: 'OLED 显示', icon: 'fa-display', ring: 'moon', angle: 15, radius: 30, detail: 'mcu', dur: 5.6 },
-        { label: 'HTML / JS', icon: 'fa-code', ring: 'moon', angle: 100, radius: 30, scroll: '#workbench', dur: 6.4 },
-        { label: '平衡小车', icon: 'fa-robot', ring: 'moon', angle: 235, radius: 20, detail: 'car', dur: 5.2 },
+        { label: '数据结构·未系统学', icon: 'fa-layer-group', ring: 'moon', angle: 205, radius: 30, scroll: '#knowledge', dur: 5.9 },
+        { label: 'RA4M2·接触', icon: 'fa-microchip', ring: 'moon', angle: 160, radius: 30, detail: 'mcu', dur: 6.1 },
+        { label: 'OLED·做过', icon: 'fa-display', ring: 'moon', angle: 15, radius: 30, detail: 'mcu', dur: 5.6 },
+        { label: 'HTML 会 / JS 在学', icon: 'fa-code', ring: 'moon', angle: 100, radius: 30, scroll: '#workbench', dur: 6.4 },
+        { label: '小车·入门尝试', icon: 'fa-robot', ring: 'moon', angle: 235, radius: 20, detail: 'car', dur: 5.2 },
         { label: 'OLED·AI对话', icon: 'fa-message', ring: 'moon', angle: 55, radius: 20, detail: 'car', dur: 5.8 }
       ];
 
